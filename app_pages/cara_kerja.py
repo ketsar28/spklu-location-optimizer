@@ -2,7 +2,7 @@ import streamlit as st
 
 from spklu.data import about, stations
 from spklu.demand import model
-from ui.tata_letak import REPO, angka, chart, numbers, page_header, persen
+from ui.tata_letak import REPO, angka, card, chart, numbers, page_header, persen
 
 page_header(
     "Cara kerja",
@@ -17,17 +17,19 @@ day, month, year = facts["diambil"][8:].lstrip("0"), facts["diambil"][5:7], fact
 MONTHS = "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember"
 date = f"{day} {MONTHS.split()[int(month) - 1]} {year}"
 
-numbers(
-    [
-        {"label": "Kode pos dihitung", "value": facts["wilayah"], "tone": "utama"},
-        {"label": "Stasiun umum", "value": facts["stasiun_umum"], "note": f"per {date}"},
-        {"label": "Colokan umum", "value": int(ports)},
-    ],
-    key="angka_cara",
-)
+with card("angka"):
+    numbers(
+        [
+            {"label": "Kode pos dihitung", "value": facts["wilayah"], "tone": "utama"},
+            {"label": "Stasiun umum", "value": facts["stasiun_umum"], "note": f"per {date}"},
+            {"label": "Colokan umum", "value": int(ports)},
+        ],
+        key="angka_cara",
+    )
 
-left, right = st.columns(2, gap="large")
-with left:
+with st.container(key="tata"):
+    left, right = st.columns(2)
+with left, card("langkah"):
     st.subheader("1. Memperkirakan kebutuhan")
     st.write(
         "Model mempelajari hubungan antara ciri wilayah dan jumlah colokan umum di seluruh "
@@ -47,7 +49,7 @@ with left:
         "menjangkau kekurangan paling banyak, tanpa menghitung wilayah yang sama dua kali. "
         "Hasilnya disertai bukti seberapa dekat dengan jawaban terbaik yang mungkin."
     )
-with right:
+with right, card("tepat"):
     st.subheader("Seberapa tepat perkiraannya")
     st.write(
         "Diuji pada wilayah yang tidak pernah dilihat model. Angkanya adalah bagian perbedaan "
@@ -70,6 +72,8 @@ with right:
         f"Rata-rata meleset {angka(report['model']['galat_rata'], 1)} colokan per kode pos. "
         "Perkiraannya lebih berguna untuk membandingkan wilayah daripada sebagai angka pasti."
     )
+
+with right, card("sesudah"):
     st.subheader("Diuji dengan stasiun yang dibuka kemudian")
     st.write(
         f"Setelah {date} dibuka {angka(after['stasiun_baru'])} stasiun baru di "
@@ -95,9 +99,10 @@ with right:
         "Data California tidak ikut dalam uji ini karena belum lengkap."
     )
 
-st.subheader("Yang perlu diingat")
-st.markdown(
-    """
+with left, card("ingat"):
+    st.subheader("Yang perlu diingat")
+    st.markdown(
+        """
 - "Wajar" berarti sesuai kebiasaan Amerika Serikat saat ini, bukan jumlah ideal.
 - Kekurangan di peta tidak berarti pasar akan membangun di sana. Stasiun baru cenderung muncul di
   tempat yang sudah ramai, dan itulah sebabnya kekurangannya bertahan.
@@ -106,11 +111,12 @@ st.markdown(
   harus diperiksa di tempat.
 - Lalu lintas jalan tol belum dihitung, sehingga kebutuhan perjalanan jauh belum tergambar.
 """
-)
+    )
 
-st.subheader("Sumber data")
-st.markdown(
-    f"""
+with right, card("sumber"):
+    st.subheader("Sumber data")
+    st.markdown(
+        f"""
 - Stasiun dan mobil listrik terdaftar: [Alternative Fuels Data Center](https://afdc.energy.gov),
   Departemen Energi Amerika Serikat, per {date}.
 - Penduduk, pendidikan, dan hunian:
@@ -124,4 +130,4 @@ st.markdown(
 
 Penjelasan lengkap dan cara menjalankannya sendiri ada di [GitHub]({REPO}).
 """
-)
+    )

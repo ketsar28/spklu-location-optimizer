@@ -9,7 +9,7 @@ from spklu.export import to_csv, to_geojson
 from spklu.planning import GOALS, MAX_SITES, RADIUS, Settings
 from ui import data
 from ui.peta import plan_map
-from ui.tata_letak import angka, chart, numbers, page_header, persen, polos, table, verdict
+from ui.tata_letak import angka, card, chart, numbers, page_header, persen, polos, table, verdict
 from ui.unggah import upload_box
 
 page_header(
@@ -70,12 +70,10 @@ if "rencana" not in state or st.query_params:
 for name, value in state.rencana.items():  # isian tetap ada setelah pindah halaman
     state.setdefault(f"atur_{name}", value)
 
-with st.container(key="tata"):
-    left, right = st.columns([4, 9], gap="large")
-
-with left:
+with card("atur"):
     with st.form("atur", border=False):
-        states = st.multiselect(
+        one, two, three, four = st.columns([5, 4, 4, 4], gap="medium")
+        states = one.multiselect(
             "Wilayah",
             list(STATE_NAMES),
             format_func=STATE_NAMES.get,
@@ -83,10 +81,9 @@ with left:
             key="atur_states",
             help="Kosongkan untuk seluruh Amerika Serikat. Perhitungannya beberapa detik.",
         )
-        sites = st.slider("Jumlah lokasi baru", 1, MAX_SITES, key="atur_sites")
-        radius = st.slider("Jangkauan satu lokasi (km)", *RADIUS, key="atur_radius")
-        goal = st.radio("Yang dikejar", GOAL_KEYS, format_func=GOALS.get, key="atur_goal")
-        growth = st.slider(
+        sites = two.slider("Jumlah lokasi baru", 1, MAX_SITES, key="atur_sites")
+        radius = three.slider("Jangkauan satu lokasi (km)", *RADIUS, key="atur_radius")
+        growth = four.slider(
             "Kenaikan kebutuhan (%)",
             0,
             200,
@@ -94,14 +91,19 @@ with left:
             key="atur_growth",
             help="Untuk merencanakan beberapa tahun ke depan, saat mobil listrik bertambah.",
         )
+        one, two = st.columns([13, 4], gap="medium", vertical_alignment="bottom")
+        goal = one.radio(
+            "Yang dikejar", GOAL_KEYS, format_func=GOALS.get, key="atur_goal", horizontal=True
+        )
+        pressed = two.form_submit_button("Hitung rencana", type="primary", width="stretch")
         with st.expander("Lokasi wajib dan yang dihindari"):
-            required = st.text_input(
+            one, two = st.columns(2, gap="medium")
+            required = one.text_input(
                 "Harus dibangun", key="wajib", max_chars=1500, placeholder="90012, 94103"
             )
-            excluded = st.text_input(
+            excluded = two.text_input(
                 "Jangan dipilih", key="hindari", max_chars=1500, placeholder="90210"
             )
-        pressed = st.form_submit_button("Hitung rencana", type="primary", width="stretch")
 
     with st.expander("Pakai calon lokasi sendiri", expanded="calon" in state):
         if "calon" in state:
@@ -149,7 +151,10 @@ custom = ()
 if "calon" in state:
     custom = tuple(state.calon["rows"].itertuples(index=False, name=None))
 
-with right:
+with st.container(key="tata"):
+    wide, side = st.columns([8, 4])
+
+with wide:
     try:
         rules = Settings(
             sites=chosen["sites"],
@@ -179,6 +184,9 @@ with right:
         proof = "Tidak ada kombinasi lain yang lebih baik."
     else:
         proof = f"Kombinasi terbaik paling jauh hanya {persen(plan.gap, 1)} lebih tinggi."
+    plan_map(plan, key="peta_rencana")
+
+with side:
     with st.container(key="putusan"):
         verdict(
             f"{count} lokasi menjangkau {persen(share, 1)} {unit} di {where}",
@@ -190,33 +198,39 @@ with right:
             ),
             short=False,
         )
-    plan_map(plan, key="peta_rencana")
 
     first = plan.sites["share"].searchsorted(share / 2) + 1
-    numbers(
-        [
-            {
-                "label": "Terjangkau" if rules.goal != "kekurangan" else "Colokan yang dibutuhkan",
-                "value": round(plan.reached),
-                "note": f"dari {angka(plan.total)} {unit}",
-                "tone": "utama",
-            },
-            {
-                "label": "Lokasi untuk separuh hasilnya",
-                "value": int(first),
-                "note": f"dari {count} lokasi, dibangun lebih dulu",
-            },
-            {
-                "label": "Lebih banyak dari cara biasa",
-                "before": "+",
-                "value": round((plan.reached / plan.simple - 1) * 100) if plan.simple else 0,
-                "after": "%",
-                "note": "dibanding memilih wilayah tertinggi satu per satu",
-            },
-        ],
-        key="angka_rencana",
-    )
+    with card("angka"):
+        numbers(
+            [
+                {
+                    "label": "Terjangkau"
+                    if rules.goal != "kekurangan"
+                    else "Colokan yang dibutuhkan",
+                    "value": round(plan.reached),
+                    "note": f"dari {angka(plan.total)} {unit}",
+                    "tone": "utama",
+                },
+                {
+                    "label": "Lokasi untuk separuh hasilnya",
+                    "value": int(first),
+                    "note": f"dari {count} lokasi, dibangun lebih dulu",
+                },
+                {
+                    "label": "Lebih banyak dari cara biasa",
+                    "before": "+",
+                    "value": round((plan.reached / plan.simple - 1) * 100) if plan.simple else 0,
+                    "after": "%",
+                    "note": "dibanding memilih wilayah tertinggi satu per satu",
+                },
+            ],
+            key="angka_rencana",
+        )
 
+with st.container(key="tata_dua"):
+    one, two = st.columns([7, 5])
+
+with one, card("kurva"):
     st.subheader("Tambahan dari setiap lokasi")
     st.write("Garis yang mulai mendatar berarti lokasi berikutnya tidak banyak menambah.")
     steps = [0, *plan.sites["share"].round(4).tolist()]
@@ -232,6 +246,7 @@ with right:
         key="kurva_rencana",
     )
 
+with two, card("banding"):
     st.subheader("Dibanding cara lain")
     chart(
         {
@@ -248,6 +263,7 @@ with right:
         key="banding_rencana",
     )
 
+with card("urutan"):
     st.subheader("Urutan pembangunan")
     table(
         [

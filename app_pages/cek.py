@@ -7,7 +7,7 @@ from spklu.demand import model, what_if
 from spklu.errors import SpkluError
 from spklu.planning import RADIUS, area_at, find_area, nearby_stations, similar_areas, supply
 from ui.peta import area_map
-from ui.tata_letak import angka, chart, numbers, page_header, persen, polos, table, verdict
+from ui.tata_letak import angka, card, chart, numbers, page_header, persen, polos, table, verdict
 
 page_header(
     "Cek wilayah",
@@ -32,9 +32,11 @@ def _pick() -> None:
 if "kode" not in state:
     state.kode = state.get("kode_terakhir") or st.query_params.get("kode", START)[:10]
 
-with st.container(horizontal=True, vertical_alignment="bottom"):
-    st.text_input("Kode pos", key="kode", max_chars=10, width=180)
-    radius = st.slider("Radius (km)", *RADIUS, 10, key="radius_cek", width=320)
+with st.container(key="tata"):
+    side, wide = st.columns([5, 7])
+with side, card("cari"), st.container(horizontal=True, vertical_alignment="bottom"):
+    st.text_input("Kode pos", key="kode", max_chars=10, width=130)
+    radius = st.slider("Radius (km)", *RADIUS, 10, key="radius_cek", width="stretch")
 
 try:
     area = find_area(state.kode)
@@ -67,29 +69,32 @@ elif share >= 0.1:
 else:
     title, short = f"{place} sudah cukup terlayani", False
     detail = f"Dalam {radius} km ada {angka(ports)} colokan. Yang wajar sekitar {angka(need)}."
-with st.container(key="putusan"):
+with side, st.container(key="putusan"):
     verdict(title, detail, short)
 
 near = nearby_stations(area["latitude"], area["longitude"], radius)
-area_map(area, radius, near, short, _pick, key="peta_cek")
+with wide:
+    area_map(area, radius, near, short, _pick, key="peta_cek")
 
-numbers(
-    [
-        {"label": "Colokan yang wajar ada", "value": round(need), "tone": "utama"},
-        {"label": "Colokan yang sudah ada", "value": round(ports)},
-        {
-            "label": "Belum terpenuhi",
-            "value": round(share * 100),
-            "after": "%",
-            "tone": "kurang" if short else "",
-        },
-        {"label": "Penduduk kode pos ini", "value": int(area["population"])},
-    ],
-    key="angka_cek",
-)
+with side, card("angka"):
+    numbers(
+        [
+            {"label": "Colokan yang wajar ada", "value": round(need), "tone": "utama"},
+            {"label": "Colokan yang sudah ada", "value": round(ports)},
+            {
+                "label": "Belum terpenuhi",
+                "value": round(share * 100),
+                "after": "%",
+                "tone": "kurang" if short else "",
+            },
+            {"label": "Penduduk kode pos ini", "value": int(area["population"])},
+        ],
+        key="angka_cek",
+    )
 
-left, right = st.columns(2, gap="large")
-with left:
+with st.container(key="tata_dua"):
+    left, right = st.columns(2)
+with left, card("faktor"):
     st.subheader("Mengapa angkanya begitu")
     st.write(
         "Garis tengah adalah wilayah rata-rata. Batang ke kanan menaikkan kebutuhan, "
@@ -141,53 +146,59 @@ def simulate() -> None:
     )
 
 
-with right:
+with right, card("andai"):
     simulate()
 
-st.subheader("Stasiun terdekat")
-if near.empty:
-    st.write(f"Belum ada stasiun umum dalam {radius} km.")
-else:
+with st.container(key="tata_tiga"):
+    left, right = st.columns(2)
+with left, card("terdekat"):
+    st.subheader("Stasiun terdekat")
+    if near.empty:
+        st.write(f"Belum ada stasiun umum dalam {radius} km.")
+    else:
+        table(
+            [
+                ("Stasiun", ""),
+                ("Jarak", "angka"),
+                ("Colokan", "angka"),
+                ("Cepat", "angka"),
+                ("Jaringan", "tambahan"),
+            ],
+            [
+                [
+                    (r.name, f"{r.address}, {r.city}"),
+                    f"{angka(r.distance_km, 1)} km",
+                    r.level2 + r.fast,
+                    r.fast or "-",
+                    r.network,
+                ]
+                for r in near.itertuples(index=False)
+            ],
+            "Stasiun terdekat",
+        )
+
+with right, card("serupa"):
+    st.subheader("Wilayah dengan ciri paling mirip")
+    st.write("Pembanding untuk menilai apakah perkiraannya masuk akal.")
     table(
         [
-            ("Stasiun", ""),
-            ("Jarak", "angka"),
-            ("Colokan", "angka"),
-            ("Cepat", "angka"),
-            ("Jaringan", "tambahan"),
+            ("Wilayah", ""),
+            ("Penduduk", "angka"),
+            ("Pekerja", "angka tambahan"),
+            ("Colokan wajar", "angka"),
+            ("Colokan ada", "angka"),
         ],
         [
             [
-                (r.name, f"{r.address}, {r.city}"),
-                f"{angka(r.distance_km, 1)} km",
-                r.level2 + r.fast,
-                r.fast or "-",
-                r.network,
+                (r.zip, f"{r.city}, {r.state}"),
+                angka(r.population),
+                angka(r.jobs),
+                angka(r.need, 1),
+                angka(r.ports),
             ]
-            for r in near.itertuples(index=False)
+            for r in pd.concat([area.to_frame().T, similar_areas(area["zip"])]).itertuples(
+                index=False
+            )
         ],
-        "Stasiun terdekat",
+        "Wilayah serupa",
     )
-
-st.subheader("Wilayah dengan ciri paling mirip")
-st.write("Pembanding untuk menilai apakah perkiraannya masuk akal.")
-table(
-    [
-        ("Wilayah", ""),
-        ("Penduduk", "angka"),
-        ("Pekerja", "angka tambahan"),
-        ("Colokan wajar", "angka"),
-        ("Colokan ada", "angka"),
-    ],
-    [
-        [
-            (r.zip, f"{r.city}, {r.state}"),
-            angka(r.population),
-            angka(r.jobs),
-            angka(r.need, 1),
-            angka(r.ports),
-        ]
-        for r in pd.concat([area.to_frame().T, similar_areas(area["zip"])]).itertuples(index=False)
-    ],
-    "Wilayah serupa",
-)

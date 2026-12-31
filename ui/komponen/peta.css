@@ -1,6 +1,6 @@
 .peta { position: relative; border: 1px solid var(--st-border-color); border-radius: 14px; overflow: hidden; background: var(--st-secondary-background-color); color: var(--st-text-color); font-family: var(--st-font); }
 .kanvas { height: clamp(330px, 62vh, 600px); }
-.kendali { display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(13.5em, auto); align-items: center; gap: 0.9rem; padding: 0.7rem 0.9rem; border-top: 1px solid var(--st-border-color); background: var(--st-background-color); }
+.kendali { display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(13.5em, auto); align-items: center; gap: 0.9rem; padding: 0.7rem 0.9rem; border-top: 1px solid var(--st-border-color); background: var(--kartu, var(--st-background-color)); }
 .kendali[hidden] { display: none; }
 .kendali button { min-width: 5rem; min-height: 40px; border: 0; border-radius: 8px; background: #0b57c4; color: #fff; font: 700 0.95rem var(--st-font); cursor: pointer; }
 .kendali button:hover { background: #1a6be0; }

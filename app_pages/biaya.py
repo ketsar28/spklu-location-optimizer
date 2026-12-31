@@ -4,7 +4,7 @@ import streamlit as st
 
 from spklu.costs import Assumptions, evaluate
 from spklu.errors import SpkluError
-from ui.tata_letak import angka, chart, dolar, numbers, page_header, persen, table, verdict
+from ui.tata_letak import angka, card, chart, dolar, numbers, page_header, persen, table, verdict
 
 page_header(
     "Biaya",
@@ -19,44 +19,43 @@ def years(value: float | None, limit: int) -> str:
     return f"{angka(value, 1)} tahun" if value is not None else f"lebih dari {limit} tahun"
 
 
-with st.container(key="tata"):
-    left, right = st.columns([4, 9], gap="large")
-
-with left:
-    ports = st.slider("Jumlah colokan", 1, 40, base.ports)
-    use = st.slider(
+with card("isian"):
+    one, two, three = st.columns(3, gap="large")
+    ports = one.slider("Jumlah colokan", 1, 40, base.ports)
+    use = two.slider(
         "Waktu terpakai (%)",
         1,
         60,
         round(base.utilization * 100),
         help="Bagian dari sehari saat colokan sedang mengisi mobil. 16% berarti hampir 4 jam.",
     )
-    price = st.number_input("Tarif jual (dolar per kWh)", 0.0, 3.0, base.price_kwh, 0.01)
-    cost = st.number_input(
+    span = three.slider("Jangka waktu (tahun)", 3, 20, base.years)
+    price = one.number_input("Tarif jual (dolar per kWh)", 0.0, 3.0, base.price_kwh, 0.01)
+    cost = two.number_input(
         "Biaya bangun per colokan (dolar)", 0, 1_000_000, int(base.cost_per_port), 5_000
     )
-    grant = st.slider("Ditanggung hibah (%)", 0, 100, 0)
-    span = st.slider("Jangka waktu (tahun)", 3, 20, base.years)
+    grant = three.slider("Ditanggung hibah (%)", 0, 100, 0)
     with st.expander("Asumsi lainnya"):
-        power = st.number_input("Daya per colokan (kW)", 7, 500, int(base.port_kw), 10)
-        average = st.number_input(
+        one, two, three = st.columns(3, gap="large")
+        power = one.number_input("Daya per colokan (kW)", 7, 500, int(base.port_kw), 10)
+        average = two.number_input(
             "Daya rata-rata saat mengisi (kW)", 3, 500, min(int(base.average_kw), power), 5
         )
-        energy = st.number_input(
+        energy = three.number_input(
             "Harga beli listrik (dolar per kWh)", 0.0, 2.0, base.energy_cost_kwh, 0.005, "%.3f"
         )
-        peak = st.number_input(
+        peak = one.number_input(
             "Biaya beban puncak (dolar per kW per bulan)",
             0.0,
             100.0,
             float(base.demand_charge_kw),
             1.0,
         )
-        upkeep = st.number_input(
+        upkeep = two.number_input(
             "Perawatan per colokan (dolar per tahun)", 0, 100_000, int(base.upkeep_per_port), 500
         )
-        growth = st.slider("Kenaikan pemakaian per tahun (%)", 0, 50, round(base.growth * 100))
-        discount = st.slider("Tingkat diskonto (%)", 0, 25, round(base.discount_rate * 100))
+        growth = one.slider("Kenaikan pemakaian per tahun (%)", 0, 50, round(base.growth * 100))
+        discount = three.slider("Tingkat diskonto (%)", 0, 25, round(base.discount_rate * 100))
 
 try:
     rules = replace(
@@ -77,10 +76,13 @@ try:
     )
     result = evaluate(rules)
 except SpkluError as error:
-    right.error(str(error))
+    st.error(str(error))
     st.stop()
 
-with right:
+with st.container(key="tata"):
+    left, right = st.columns([5, 7])
+
+with left:
     even = result.break_even_utilization
     if result.payback_years is None:
         title = f"Modal belum kembali dalam {span} tahun"
@@ -99,35 +101,37 @@ with right:
     with st.container(key="putusan"):
         verdict(title, detail, short=result.payback_years is None)
 
-    numbers(
-        [
-            {
-                "label": "Modal awal",
-                "text": dolar(result.investment),
-                "note": f"{ports} colokan" + (f", {grant}% ditanggung hibah" if grant else ""),
-                "tone": "utama",
-            },
-            {
-                "label": "Laba operasi tahun pertama",
-                "text": dolar(result.yearly[0]),
-                "note": f"dari pendapatan {dolar(result.revenue)}",
-                "tone": "kurang" if result.yearly[0] < 0 else "",
-            },
-            {
-                "label": "Nilai kini bersih",
-                "text": dolar(result.present_value),
-                "note": f"diskonto {discount}% per tahun",
-                "tone": "kurang" if result.present_value < 0 else "",
-            },
-            {
-                "label": "Listrik terjual per tahun",
-                "value": round(result.energy_kwh / 1000),
-                "after": " MWh",
-            },
-        ],
-        key="angka_biaya",
-    )
+    with card("angka"):
+        numbers(
+            [
+                {
+                    "label": "Modal awal",
+                    "text": dolar(result.investment),
+                    "note": f"{ports} colokan" + (f", {grant}% ditanggung hibah" if grant else ""),
+                    "tone": "utama",
+                },
+                {
+                    "label": "Laba operasi tahun pertama",
+                    "text": dolar(result.yearly[0]),
+                    "note": f"dari pendapatan {dolar(result.revenue)}",
+                    "tone": "kurang" if result.yearly[0] < 0 else "",
+                },
+                {
+                    "label": "Nilai kini bersih",
+                    "text": dolar(result.present_value),
+                    "note": f"diskonto {discount}% per tahun",
+                    "tone": "kurang" if result.present_value < 0 else "",
+                },
+                {
+                    "label": "Listrik terjual per tahun",
+                    "value": round(result.energy_kwh / 1000),
+                    "after": " MWh",
+                },
+            ],
+            key="angka_biaya",
+        )
 
+with right, card("saldo"):
     st.subheader("Saldo dari tahun ke tahun")
     first, last = dolar(result.cumulative[0]), dolar(result.cumulative[-1])
     chart(
@@ -143,6 +147,7 @@ with right:
         key="saldo_biaya",
     )
 
+with card("beda"):
     st.subheader("Kalau tarif atau keramaiannya berbeda")
     st.write("Lama modal kembali untuk tiga tarif dan beberapa tingkat keramaian.")
     uses = sorted({0.08, 0.16, 0.24, 0.32, rules.utilization})
