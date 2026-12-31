@@ -1,11 +1,12 @@
 """Menyiapkan berkas ringkas untuk peramban di folder static/.
 
-    python scripts/buat_data_peta.py
+    python -m scripts.buat_data_peta
 
 Jalankan setiap kali data atau model berubah, supaya peta dan Beranda ikut baru.
 - wilayah.bin: letak setiap kode pos, urutannya sama dengan data/wilayah.parquet
 - stasiun.bin: letak, tahun, negara bagian, jaringan, dan jenis setiap stasiun umum
-- beranda.bin dan beranda.json: peta 3D, rencana contoh, dan pembandingnya
+- beranda.json: petak segi enam, rencana contoh, dan pembandingnya
+- tantangan.json: kota dan jawaban terbaik untuk tantangan lima lokasi
 """
 
 import io
@@ -17,6 +18,7 @@ import numpy as np
 import pandas as pd
 import shapefile
 
+from scripts.buat_papan import HEX, challenges, country
 from spklu import planning
 from spklu.data import STATE_NAMES, about, areas, stations
 from spklu.geo import within
@@ -26,7 +28,6 @@ from spklu.planning import Settings, make_plan
 ROOT = Path(__file__).parent.parent
 STATIC = ROOT / "static"
 LON, LAT = (-180.0, 120.0), (15.0, 60.0)  # awal dan rentang, dipakai juga di ui/komponen/peta.js
-UNIT = 20_000
 SITES, CURVE = 50, 200
 MAX_NETWORKS = 80
 
@@ -65,9 +66,9 @@ def flat(lat, lon, state) -> np.ndarray:
     return place
 
 
-def outlines() -> np.ndarray:
-    """Garis batas negara bagian sebagai pasangan titik."""
-    lines = []
+def outlines() -> list[np.ndarray]:
+    """Garis batas setiap daratan di peta."""
+    rings = []
     with zipfile.ZipFile(ROOT / "data-mentah" / "batas.zip") as archive:
         parts = {name[-3:]: io.BytesIO(archive.read(name)) for name in archive.namelist()}
         reader = shapefile.Reader(shp=parts["shp"], shx=parts["shx"], dbf=parts["dbf"])
@@ -77,20 +78,12 @@ def outlines() -> np.ndarray:
                 continue
             points = np.array(item.shape.points)
             for start, end in zip(item.shape.parts, [*item.shape.parts[1:], None], strict=True):
-                ring = flat(
-                    points[start:end, 1], points[start:end, 0], [code] * len(points[start:end])
-                )
-                keep = [0]
-                for i in range(1, len(ring)):  # belokan yang tidak terlihat dibuang
-                    if np.hypot(*(ring[i] - ring[keep[-1]])) > 0.006 or i == len(ring) - 1:
-                        keep.append(i)
-                ring = ring[keep]
-                pairs = np.column_stack([ring[:-1], ring[1:]])
-                # Alaska melewati garis tanggal, sehingga satu ruasnya melintasi seluruh peta.
-                pairs = pairs[np.hypot(*(pairs[:, 2:] - pairs[:, :2]).T) < 0.5]
-                if len(ring) > 3:
-                    lines.append(pairs)
-    return np.concatenate(lines)
+                part = points[start:end]
+                ring = flat(part[:, 1], part[:, 0], [code] * len(part))
+                # Pulau Alaska di seberang garis tanggal akan tergambar di sisi lain peta.
+                if code != "AK" or (part[:, 0] < 0).all():
+                    rings.append(ring)
+    return rings
 
 
 def main() -> None:
@@ -112,30 +105,8 @@ def main() -> None:
         STATIC / "stasiun.bin"
     )
 
-    # Beranda: stasiun digabung per kotak kecil dan tahun supaya ringan di HP.
-    spot = flat(points["latitude"], points["longitude"], points["state"])
-    cells = pd.DataFrame({"x": spot[:, 0], "y": spot[:, 1], "year": year, "count": 1})
-    box = [cells["x"].round(2), cells["y"].round(2), cells["year"]]
-    cells = cells.groupby(box).agg({"x": "mean", "y": "mean", "year": "first", "count": "sum"})
-    cells = cells.reset_index(drop=True).sort_values("year")
-    lights = np.column_stack(
-        [cells["x"] * UNIT, cells["y"] * UNIT, cells["year"] - FIRST_YEAR, cells["count"]]
-    )
-
     table = planning.base_table()
     lack = planning.unmet(10)["kekurangan"].to_numpy()
-    where = flat(table["latitude"], table["longitude"], table["state"])
-    grid = pd.DataFrame({"x": where[:, 0], "y": where[:, 1], "v": lack})
-    grid = grid[grid["v"] > 0].groupby([grid["x"].round(2), grid["y"].round(2)])
-    grid = grid.agg({"x": "mean", "y": "mean", "v": "sum"})
-    grid = grid[grid["v"] > 2]
-    towers = np.column_stack(
-        [grid["x"] * UNIT, grid["y"] * UNIT, np.minimum(grid["v"] * 20, 32000)]
-    )
-
-    lines = outlines() * UNIT
-    parts = [np.round(part).astype("<i2") for part in (lines, lights, towers)]
-    np.concatenate([part.ravel() for part in parts]).tofile(STATIC / "beranda.bin")
 
     plan = make_plan(Settings(sites=SITES), time_limit=60)
     # Hasil terbaik dihitung untuk beberapa jumlah lokasi, sisanya ditarik garis lurus.
@@ -146,7 +117,15 @@ def main() -> None:
     counts = sorted(best)
     curve = np.interp(np.arange(1, CURVE + 1), counts, [best[count] for count in counts])
     sites = plan.sites
-    xy = flat(sites["latitude"], sites["longitude"], sites["state"])
+    tiles = country(
+        outlines(),
+        flat(points["latitude"], points["longitude"], points["state"]),
+        year,
+        flat(table["latitude"], table["longitude"], table["state"]),
+        lack,
+        table,
+        flat(sites["latitude"], sites["longitude"], sites["state"]),
+    )
 
     points_all = table[["latitude", "longitude"]].to_numpy()
     busiest = np.argsort(-table["station_count"].to_numpy(), kind="stable")[:CURVE]
@@ -159,32 +138,29 @@ def main() -> None:
     saved = {
         "separuh": round(float((crowd < crowd.iloc[-1] / 2).mean()), 4),
         "tanggal": about()["diambil"],
-        "bagian": [part.shape[0] for part in parts],
         "tahun": [int(count.get(y, 0)) for y in range(FIRST_YEAR, int(year.max()) + 1)],
         "stasiun": len(points),
         "wilayah": len(table),
         "kekurangan": round(float(lack.sum())),
         "kebutuhan": round(float(table["need"].sum())),
-        "lokasi": [
-            [
-                round(float(x), 3),
-                round(float(y), 3),
-                row.city,
-                row.state,
-                round(float(row.share), 4),
-            ]
-            for (x, y), row in zip(xy, sites.itertuples(), strict=True)
-        ],
+        "sisi": round(HEX * 1000),
+        "petak": tiles,
         "terjangkau": round(plan.reached / plan.total, 4),
         "kurva": curve.round(4).tolist(),
         "ramai": old.round(4).tolist(),
         "jaringan": networks,
         "negara": states,
     }
-    (STATIC / "beranda.json").write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
-    print({key: saved[key] for key in ("bagian", "separuh", "stasiun", "kekurangan", "terjangkau")})
+    (STATIC / "beranda.json").write_text(
+        json.dumps(saved, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    game = json.dumps(challenges(), ensure_ascii=False, separators=(",", ":"))
+    (STATIC / "tantangan.json").write_text(game, encoding="utf-8")
+    print(
+        len(tiles), {key: saved[key] for key in ("separuh", "stasiun", "kekurangan", "terjangkau")}
+    )
     print("kurva", saved["kurva"][9::40], "ramai", saved["ramai"][9::40], "celah", plan.gap)
-    print({f.name: f.stat().st_size for f in STATIC.glob("*.bin")})
+    print({f.name: f.stat().st_size for f in STATIC.iterdir()})
 
 
 if __name__ == "__main__":
