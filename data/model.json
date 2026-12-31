@@ -1,0 +1,76 @@
+{
+ "masukan": [
+  "jobs",
+  "businesses",
+  "population",
+  "land",
+  "degree",
+  "apartment",
+  "electric",
+  "jobs_near",
+  "population_near"
+ ],
+ "rata": [
+  5.88302,
+  3.926569,
+  7.756498,
+  4.195028,
+  0.274583,
+  0.059241,
+  -4.256348,
+  7.582915,
+  9.289306
+ ],
+ "sebaran": [
+  2.790109,
+  2.045262,
+  2.1662,
+  1.745976,
+  0.181039,
+  0.128664,
+  0.624932,
+  3.115112,
+  2.389625
+ ],
+ "bobot": [
+  1.829168,
+  0.202492,
+  0.122092,
+  0.177958,
+  0.148693,
+  0.141322,
+  0.513486,
+  0.54317,
+  -0.587607
+ ],
+ "dasar": -0.181997,
+ "laporan": {
+  "sebanding_penduduk": {
+   "dijelaskan": 0.435,
+   "r2": 0.171,
+   "galat_rata": 6.89,
+   "urutan": 0.653
+  },
+  "model": {
+   "dijelaskan": 0.738,
+   "r2": 0.554,
+   "galat_rata": 4.76,
+   "urutan": 0.732
+  },
+  "boosting": {
+   "dijelaskan": 0.753,
+   "r2": 0.578,
+   "galat_rata": 4.61,
+   "urutan": 0.737
+  },
+  "wilayah": 33643,
+  "colokan": 226168,
+  "sesudah": {
+   "stasiun_baru": 12129,
+   "negara_bagian": 50,
+   "penduduk": 0.262,
+   "stasiun_yang_ada": 0.398,
+   "model": 0.394
+  }
+ }
+}
