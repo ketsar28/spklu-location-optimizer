@@ -2,7 +2,11 @@
 
 import streamlit as st
 
-from ui.tata_letak import footer, load_style
+from ui.muat_ulang import refresh_modules
+
+refresh_modules()
+
+from ui.tata_letak import footer, load_style  # noqa: E402
 
 st.set_page_config(page_title="SPKLU Optimizer", page_icon="static/logo.svg", layout="wide")
 st.logo("static/nama.svg", size="large")
