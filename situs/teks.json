@@ -1,0 +1,72 @@
+{
+  "id": {
+    "alamat": "",
+    "judul": "SPKLU Optimizer: pilih lokasi stasiun pengisian mobil listrik",
+    "uraian": "Temukan wilayah Amerika Serikat yang kekurangan SPKLU, pilih lokasi baru yang menjangkau paling banyak, dan hitung kapan modalnya kembali. Gratis, tanpa akun.",
+    "lain": "English",
+    "h1": "Di mana SPKLU berikutnya sebaiknya dibangun?",
+    "pembuka": "Pilih wilayah dan jumlah lokasinya. Aplikasi memilih tempat yang menjangkau kekurangan paling banyak, lengkap dengan urutan pembangunannya.",
+    "coba": "Susun rencana lokasi",
+    "kedua": "Cek satu wilayah",
+    "peta": "Peta Amerika Serikat dengan 50 lokasi baru yang dipilih aplikasi",
+    "catatan": "50 lokasi terbaik untuk seluruh Amerika Serikat, dengan jangkauan 10 km.",
+    "banding_judul": "Tempat paling ramai belum tentu paling butuh",
+    "banding_isi": "Geser jumlah lokasinya untuk melihat bagian kekurangan colokan yang terjangkau.",
+    "jumlah": "Jumlah lokasi baru",
+    "kurva": "Rencana aplikasi",
+    "ramai": "Kode pos dengan stasiun terbanyak",
+    "langkah_judul": "Yang bisa dikerjakan",
+    "langkah": [
+      ["Menyusun rencana", "Pilih sampai 200 lokasi sekaligus. Bisa dibatasi per negara bagian, atau memakai daftar calon lokasi Anda sendiri."],
+      ["Mengecek satu wilayah", "Klik peta atau ketik kode pos untuk melihat jumlah colokan yang wajar, yang sudah ada, dan alasannya."],
+      ["Menghitung biaya", "Masukkan biaya bangun, tarif, dan keramaiannya. Lama balik modal dan titik impasnya langsung terlihat."],
+      ["Melihat stasiun yang ada", "Putar pertumbuhan 76.618 stasiun umum sejak 2010, lalu saring menurut wilayah, jaringan, dan jenisnya."]
+    ],
+    "gambar_rencana": "Halaman Rencana lokasi dengan peta California dan 30 lokasi terpilih",
+    "gambar_cek": "Halaman Cek wilayah untuk pusat Kota Chicago",
+    "tanya_judul": "Pertanyaan yang sering muncul",
+    "tanya": [
+      ["Dari mana datanya?", "Stasiun dan mobil listrik dari Alternative Fuels Data Center milik Departemen Energi Amerika Serikat. Penduduk, pekerja, dan usaha dari Census Bureau."],
+      ["Bagaimana kebutuhannya dihitung?", "Model mempelajari jumlah colokan yang biasa ada di wilayah dengan penduduk, pekerja, usaha, dan mobil listrik serupa. Selisihnya dengan yang sudah ada menjadi kekurangan."],
+      ["Apakah lokasinya siap dibangun?", "Belum. Titiknya menunjukkan kode pos yang paling membutuhkan. Lahan, izin, dan sambungan listrik tetap harus diperiksa di tempat."],
+      ["Apakah gratis?", "Ya. Tidak perlu akun, dan kode sumbernya terbuka di GitHub."]
+    ],
+    "kode": "Kode sumber",
+    "dokumen": "Dokumentasi"
+  },
+  "en": {
+    "alamat": "en/",
+    "judul": "SPKLU Optimizer: choose where to build EV charging stations",
+    "uraian": "Find US areas that lack public EV chargers, pick new sites that reach the most unmet need, and estimate when they pay back. Free, no account needed.",
+    "lain": "Bahasa Indonesia",
+    "h1": "Where should the next EV charger go?",
+    "pembuka": "Choose an area and the number of sites. The app picks the places that reach the most unmet need and tells you which to build first.",
+    "coba": "Plan new sites",
+    "kedua": "Check one area",
+    "peta": "Map of the United States with 50 new sites picked by the app",
+    "catatan": "The 50 best sites for the whole United States, each reaching 10 km. The app itself is in Indonesian.",
+    "banding_judul": "The busiest place is not always the neediest",
+    "banding_isi": "Drag the number of sites to see how much of the charger shortage is reached.",
+    "jumlah": "New sites",
+    "kurva": "This app's plan",
+    "ramai": "ZIP codes with the most stations",
+    "langkah_judul": "What you can do with it",
+    "langkah": [
+      ["Plan sites", "Pick up to 200 sites at once, limit them to certain states, or choose from your own list of candidate locations."],
+      ["Check an area", "Click the map or type a ZIP code to see how many ports would be typical, how many exist, and why."],
+      ["Estimate costs", "Enter build cost, price and utilization to see the payback time and the break-even point."],
+      ["See existing stations", "Play the growth of 76,618 public stations since 2010 and filter by state, network and speed."]
+    ],
+    "gambar_rencana": "Site plan page with a map of California and 30 chosen sites",
+    "gambar_cek": "Area check page for downtown Chicago",
+    "tanya_judul": "Common questions",
+    "tanya": [
+      ["Where does the data come from?", "Stations and EV registrations come from the US Department of Energy's Alternative Fuels Data Center. Population, jobs and businesses come from the Census Bureau."],
+      ["How is the need estimated?", "A model learns how many ports usually exist in areas with similar population, jobs, businesses and EV ownership. The gap to what exists today is the shortage."],
+      ["Are the sites ready to build?", "Not yet. Each point marks the ZIP code with the greatest need. Land, permits and grid connection still have to be checked on site."],
+      ["Is it free?", "Yes. No account is needed and the source code is on GitHub."]
+    ],
+    "kode": "Source code",
+    "dokumen": "Documentation"
+  }
+}
