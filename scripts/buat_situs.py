@@ -11,9 +11,9 @@ Hanya memakai pustaka bawaan Python.
 
 import json
 import shutil
-from array import array
 from datetime import date
 from html import escape
+from math import ceil, cos, pi, sin
 from pathlib import Path
 from string import Template
 
@@ -23,26 +23,27 @@ APP = "https://spklu.ketsarali.my.id"
 SITE = f"{APP}/info/"
 APP_PAGES = ("", "rencana", "cek", "biaya", "stasiun", "cara-kerja")
 REPO = "https://github.com/ketsar28/spklu-location-optimizer"
-UNIT = 20_000  # satuan di static/beranda.bin
-SCALE = 1_000  # satuan di gambar SVG
 IMAGES = ("rencana.webp", "cek.webp")
 
 
-def outline(count: int) -> tuple[str, str]:
-    """Garis batas negara bagian dari data Beranda, sebagai jalur SVG beserta kotaknya."""
-    numbers = array("h")
-    numbers.frombytes((ROOT / "static" / "beranda.bin").read_bytes()[: count * 8])
-    spots = [
-        (round(x * SCALE / UNIT), round(-y * SCALE / UNIT))
-        for x, y in zip(numbers[::2], numbers[1::2], strict=True)
-    ]
-    path, last = [], None
-    for start, end in zip(spots[::2], spots[1::2], strict=True):
-        path.append(("" if start == last else f"M{start[0]} {start[1]}") + f"L{end[0]} {end[1]}")
-        last = end
-    left, right = min(x for x, _ in spots), max(x for x, _ in spots)
-    top, bottom = min(y for _, y in spots), max(y for _, y in spots)
-    return "".join(path), f"{left - 30} {top - 30} {right - left + 60} {bottom - top + 60}"
+def board(home: dict) -> tuple[str, str]:
+    """Papan segi enam dari data Beranda sebagai SVG, beserta kotaknya."""
+    size = home["sisi"] * 0.94
+    corners = " ".join(
+        f"{size * cos(k * pi / 3 + pi / 6):.0f},{size * sin(k * pi / 3 + pi / 6):.0f}"
+        for k in range(6)
+    )
+    worst = max(tile[3] for tile in home["petak"])
+    left, right = (pick(tile[0] for tile in home["petak"]) for pick in (min, max))
+    top, bottom = (pick(-tile[1] for tile in home["petak"]) for pick in (min, max))
+    shapes = "".join(
+        f'<use href="#p" x="{x}" y="{-y}"'
+        + (' class="b"' if picked else f' class="o{min(4, ceil((short / worst) ** 0.42 * 6))}"')
+        + f' style="--u:{round((x - left) / 25)}"/>'
+        for x, y, _, short, picked, _ in home["petak"]
+    )
+    drawing = f'<defs><polygon id="p" points="{corners}"/></defs>{shapes}'
+    return drawing, f"{left - 50} {top - 50} {right - left + 100} {bottom - top + 100}"
 
 
 def structured_data(text: dict, address: str, language: str) -> str:
@@ -77,7 +78,7 @@ def structured_data(text: dict, address: str, language: str) -> str:
 def build_page(language: str, texts: dict, home: dict) -> str:
     text, other = texts[language], "en" if language == "id" else "id"
     address, root = SITE + text["alamat"], "../" if text["alamat"] else ""
-    border, box = outline(home["bagian"][0])
+    drawing, box = board(home)
 
     def percent(value: float) -> str:
         shown = f"{value:.1%}"
@@ -98,13 +99,8 @@ def build_page(language: str, texts: dict, home: dict) -> str:
         .read_text(encoding="utf-8")
         .replace("HURUF", f"{root}overpass.woff2"),
         "data_terstruktur": structured_data(text, address, language),
-        "batas": border,
+        "papan": drawing,
         "kotak": box,
-        "titik": "".join(
-            f'<circle r="26" cx="{round(x * SCALE)}" cy="{round(-y * SCALE)}" '
-            f'style="--urut:{order}"/>'
-            for order, (x, y, *_) in enumerate(home["lokasi"])
-        ),
         "angka": json.dumps({name: home[name] for name in ("kurva", "ramai")}),
         "langkah": "".join(
             f"<div><dt>{escape(title)}</dt><dd>{escape(body)}</dd></div>"
