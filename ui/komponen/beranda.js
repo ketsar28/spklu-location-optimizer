@@ -6,6 +6,29 @@ const MEANING = {
   terbaik: (info) => `Lima puluh bidak ini menjangkau ${percent(info.terjangkau)} dari seluruh kekurangan.`,
 };
 
+// Di layar sentuh tidak ada kursor yang mendekat, jadi yang terlihat terangkat bergantian.
+function takeTurns(nodes, signal) {
+  if (calm.matches || !matchMedia("(hover: none)").matches) return;
+  const seen = new Set();
+  let [active, timer] = [null, 0];
+  const next = () => {
+    const list = nodes.filter((node) => seen.has(node));
+    active?.classList.remove("giliran");
+    active = list[(list.indexOf(active) + 1) % list.length] ?? null;
+    active?.classList.add("giliran");
+    timer = active ? setTimeout(next, 2400) : 0;
+  };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ isIntersecting, target }) => seen[isIntersecting ? "add" : "delete"](target));
+    if (seen.size && !timer) timer = setTimeout(next, 1400);
+  }, { threshold: 0.7 });
+  nodes.forEach((node) => observer.observe(node));
+  signal.addEventListener("abort", () => {
+    clearTimeout(timer);
+    observer.disconnect();
+  });
+}
+
 function setupBoard(root, info, signal) {
   const table = root.querySelector(".meja");
   const canvas = table.querySelector("canvas");
@@ -49,20 +72,31 @@ function setupBoard(root, info, signal) {
     wake();
   };
   let grip = null;
-  canvas.addEventListener("pointerdown", (event) => { grip = { x: event.clientX, moved: 0 }; }, { signal });
+  canvas.addEventListener("pointerdown", (event) => {
+    grip = { x: event.clientX, moved: 0, at: event.timeStamp, speed: 0 };
+    board.spin(0);
+    // Petak langsung terangkat di bawah jari, sebelum disentuh penuh.
+    if (event.pointerType !== "mouse") board.touch(board.tileAt(event.clientX, event.clientY));
+    wake();
+  }, { signal });
   addEventListener("pointermove", (event) => {
     if (!grip) return;
     const step = event.clientX - grip.x;
     grip.x = event.clientX;
     grip.moved += Math.abs(step);
+    grip.speed = mix(grip.speed, step / Math.max(1, event.timeStamp - grip.at), 0.4);
+    grip.at = event.timeStamp;
     if (grip.moved > 6) {
       canvas.classList.add("geser");
+      board.touch(null);
       board.turnBy(step * 0.005);
       wake();
     }
   }, { signal, passive: true });
-  const release = () => {
+  const release = (event) => {
     canvas.classList.remove("geser");
+    // Papan yang dilempar masih berputar sebentar, lalu melambat.
+    if (grip?.moved > 6 && event.timeStamp - grip.at < 90) board.spin(grip.speed * 5);
     setTimeout(() => { grip = null; });
   };
   addEventListener("pointerup", release, { signal });
@@ -133,6 +167,8 @@ export default function (component) {
       shown.observe(node);
     };
     root.querySelectorAll(".muncul").forEach((node) => shown.observe(node));
+    takeTurns([...root.querySelectorAll(".ajakan a")], signal);
+    takeTurns([...root.querySelectorAll(".kartu")], signal);
     signal.addEventListener("abort", () => shown.disconnect());
 
     asset("beranda.json").then((reply) => reply.json()).then((info) => {
