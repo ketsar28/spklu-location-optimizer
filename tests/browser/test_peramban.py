@@ -112,7 +112,7 @@ def test_beranda_menggambar_dan_membuka_halaman(page, url):
     expect(page.locator(".arti")).to_contain_text("colokan")
     page.locator(".banding input").fill("1")
     expect(page.locator(".banding output")).to_have_text("1")
-    page.locator(".pembuka .utama").click()
+    page.locator(".ajakan .utama").click()
     expect(page.locator(".kepala h1")).to_have_text("Rencana lokasi")
     assert page.url.split("?")[0].endswith("/rencana")
 
@@ -263,16 +263,35 @@ def test_tema_gelap_terbaca(chrome, url):
     tab.goto(f"{url}/biaya")
     ready(tab, "biaya")
     color = tab.evaluate("getComputedStyle(document.querySelector('.stApp')).backgroundColor")
-    assert color == "rgb(16, 21, 30)"
+    assert color == "rgb(11, 23, 19)"
     tab.context.close()
 
 
-def test_menu_hp(chrome, url):
-    tab = new_page(chrome, 390, 844, has_touch=True, is_mobile=True)
+@pytest.mark.parametrize("size", [(320, 640), (390, 844), (1280, 900)], ids=str)
+def test_rak_menu_membuka_halaman(chrome, url, size):
+    """Semua petak menu harus muat di layar, dan petak halaman yang dibuka berwarna kuning."""
+    tab = new_page(chrome, *size, has_touch=size[0] < 700, is_mobile=size[0] < 700)
     tab.goto(f"{url}/biaya")
     ready(tab, "biaya")
-    tab.get_by_test_id("stExpandSidebarButton").click()
-    tab.get_by_test_id("stSidebarNavLink").filter(has_text="Cek wilayah").click()
+    links = tab.locator(".st-key-rak a")
+    expect(links).to_have_count(len(PAGES))
+    for index in range(len(PAGES)):
+        box = links.nth(index).bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= size[0]
+        text = links.nth(index).locator("p")
+        assert text.evaluate("node => node.scrollWidth - node.clientWidth") <= 1
+    links.filter(has_text="Wilayah").click()
     expect(tab.locator(".kepala h1")).to_have_text("Cek wilayah")
-    expect(tab.get_by_test_id("stSidebar")).to_have_attribute("data-collapsed", "true")
+    yellow = "node => getComputedStyle(node).backgroundColor === 'rgb(255, 204, 41)'"
+    tab.wait_for_timeout(900)  # menunggu petaknya selesai berbalik
+    assert [links.nth(i).evaluate(yellow) for i in range(len(PAGES))].index(True) == 2
     tab.context.close()
+
+
+def test_judul_tabel_penuh_sampai_jalur_penggulir(page, url):
+    """Warna judul juga dipasang di bingkai luar, jadi jalur penggulirnya tidak tampak terpotong."""
+    page.goto(f"{url}/rencana?wilayah=NV&lokasi=9&radius=10&tujuan=kekurangan&naik=0")
+    frame = page.locator(".tabel").first
+    head = frame.locator("th").first
+    assert abs(head.bounding_box()["height"] - 59.2) < 1
+    assert "59.2px" in frame.evaluate("node => getComputedStyle(node).backgroundSize")
