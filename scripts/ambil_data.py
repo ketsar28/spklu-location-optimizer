@@ -10,6 +10,7 @@ Sumber:
 - Jumlah pekerja per kode pos: ZIP Codes Business Patterns 2022.
 - Luas dan titik tengah wilayah: Census Gazetteer 2024.
 - Mobil listrik terdaftar per negara bagian: AFDC.
+- Garis batas negara bagian untuk gambar di Beranda: Census Bureau 2023.
 
 Kunci API bawaan (DEMO_KEY) cukup untuk beberapa unduhan sehari. Untuk lebih sering, daftar
 gratis di https://developer.nlr.gov/signup/ lalu isi variabel lingkungan NLR_API_KEY.
@@ -44,6 +45,7 @@ FILES = {
     "wilayah.zip": f"{CENSUS}/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/"
     "2024_Gaz_zcta_national.zip",
     "pekerja.zip": f"{CENSUS}/programs-surveys/cbp/datasets/2022/zbp22totals.zip",
+    "batas.zip": f"{CENSUS}/geo/tiger/GENZ2023/shp/cb_2023_us_state_20m.zip",
     "kendaraan.html": "https://afdc.energy.gov/vehicle-registration",
     **{
         f"{table}.dat": f"{ACS}/acsdt5y2024-{table}.dat"
