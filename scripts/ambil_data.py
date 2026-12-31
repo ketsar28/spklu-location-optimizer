@@ -9,6 +9,7 @@ Sumber:
 - Penduduk, pendapatan, kendaraan, hunian, pendidikan: sensus ACS 5 tahunan 2024.
 - Jumlah pekerja per kode pos: ZIP Codes Business Patterns 2022.
 - Luas dan titik tengah wilayah: Census Gazetteer 2024.
+- Titik tengah penduduk per tract dan kaitan tract dengan kode pos: Census 2020.
 - Mobil listrik terdaftar per negara bagian: AFDC.
 - Garis batas negara bagian untuk gambar di Beranda: Census Bureau 2023.
 
@@ -46,6 +47,9 @@ FILES = {
     "2024_Gaz_zcta_national.zip",
     "pekerja.zip": f"{CENSUS}/programs-surveys/cbp/datasets/2022/zbp22totals.zip",
     "batas.zip": f"{CENSUS}/geo/tiger/GENZ2023/shp/cb_2023_us_state_20m.zip",
+    "kaitan.txt": f"{CENSUS}/geo/docs/maps-data/data/rel2020/zcta520/"
+    "tab20_zcta520_tract20_natl.txt",
+    "titik-penduduk.txt": f"{CENSUS}/geo/docs/reference/cenpop2020/tract/CenPop2020_Mean_TR.txt",
     "kendaraan.html": "https://afdc.energy.gov/vehicle-registration",
     **{
         f"{table}.dat": f"{ACS}/acsdt5y2024-{table}.dat"
@@ -53,6 +57,8 @@ FILES = {
     },
 }
 # Awalan kode pos Puerto Rico, Kepulauan Virgin, dan Guam. Data pekerjanya tidak tersedia.
+# Nama jaringan yang ditulis kapital semua, kecuali singkatan dan merek yang memang begitu.
+SHOUTED = r"\b(?!EV|SWTCH|IONNA|FPLEV)[A-Z]{4,}\b"
 TERRITORIES = ("006", "007", "008", "009", "969")
 STATES = [
     "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN",
@@ -129,6 +135,8 @@ def stations() -> pd.DataFrame:
     raw = raw[(raw["Fuel Type Code"] == "ELEC") & (raw["Status Code"] == "E")]
     raw = raw[raw["Country"].eq("US") & raw["State"].isin(STATES)]
     network = raw["EV Network"].fillna("Non-Networked").replace("Non-Networked", "Tanpa jaringan")
+    network = network.str.replace(" Network", "").str.replace("_", " ")
+    network = network.str.replace(SHOUTED, lambda word: word[0].capitalize(), regex=True)
     frame = pd.DataFrame(
         {
             "id": raw["ID"].astype("int64"),
@@ -139,7 +147,7 @@ def stations() -> pd.DataFrame:
             "zip": raw["ZIP"].fillna("").str.extract(r"^(\d{5})", expand=False).fillna(""),
             "latitude": raw["Latitude"].astype("float32"),
             "longitude": raw["Longitude"].astype("float32"),
-            "network": network.str.replace(" Network", "").str.replace("_", " "),
+            "network": network,
             "facility": raw["Facility Type"].fillna(""),
             "public": raw["Access Code"].eq("public"),
             "level2": raw["EV Level2 EVSE Num"].fillna(0).astype("int32"),
@@ -151,6 +159,44 @@ def stations() -> pd.DataFrame:
     for column in ("city", "state", "network", "facility"):
         frame[column] = frame[column].astype("category")
     return frame.drop_duplicates("id").sort_values("id").reset_index(drop=True)
+
+
+def population_centres(place: pd.DataFrame) -> pd.DataFrame:
+    """Memindahkan titik tengah setiap kode pos ke tempat penduduknya berkumpul.
+
+    Titik tengah wilayah yang luas sering jatuh di gurun atau hutan, jauh dari permukimannya.
+    Titik penduduk hanya tersedia per tract, jadi setiap kode pos memakai rata-rata tract yang
+    bersinggungan dengannya. Bila hanya sebagian kecil tract masuk ke kode pos, titiknya ditarik
+    ke tengah kode pos, karena penduduk tract itu mungkin tinggal di kode pos sebelah.
+    """
+    people = pd.read_csv(
+        RAW / "titik-penduduk.txt",
+        encoding="utf-8-sig",
+        dtype={"STATEFP": str, "COUNTYFP": str, "TRACTCE": str},
+    )
+    people.index = people["STATEFP"] + people["COUNTYFP"] + people["TRACTCE"]
+    link = pd.read_csv(
+        RAW / "kaitan.txt",
+        sep="|",
+        encoding="utf-8-sig",
+        usecols=["GEOID_ZCTA5_20", "GEOID_TRACT_20", "AREALAND_TRACT_20", "AREALAND_PART"],
+        dtype={"GEOID_ZCTA5_20": str, "GEOID_TRACT_20": str},
+    ).dropna(subset="GEOID_ZCTA5_20")
+    link = link.join(people[["POPULATION", "LATITUDE", "LONGITUDE"]], on="GEOID_TRACT_20")
+    link = link.join(place, on="GEOID_ZCTA5_20").dropna()
+    inside = (link["AREALAND_PART"] / link["AREALAND_TRACT_20"].clip(lower=1)).clip(0, 1)
+    weight = inside * link["POPULATION"]
+    total = weight.groupby(link["GEOID_ZCTA5_20"]).sum()
+    centre = pd.DataFrame(
+        {
+            column: ((inside * link[source] + (1 - inside) * link[column]) * weight)
+            .groupby(link["GEOID_ZCTA5_20"])
+            .sum()
+            / total.where(total > 0)
+            for column, source in (("latitude", "LATITUDE"), ("longitude", "LONGITUDE"))
+        }
+    )
+    return centre.reindex(place.index).fillna(place).round(6)
 
 
 def areas(points: pd.DataFrame) -> pd.DataFrame:
@@ -169,6 +215,8 @@ def areas(points: pd.DataFrame) -> pd.DataFrame:
         }
     )
     frame.index.name = "zip"
+    spots = ["latitude", "longitude"]
+    frame[spots] = population_centres(frame[spots])
 
     with zipfile.ZipFile(RAW / "pekerja.zip") as archive:
         work = pd.read_csv(archive.open(archive.namelist()[0]), dtype=str, encoding="latin-1")
