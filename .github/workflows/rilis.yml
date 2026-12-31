@@ -57,4 +57,9 @@ jobs:
       - name: Masuk ke tempat penyimpanan image
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Simpan image
-        run: docker push --quiet "$IMAGE:$SPKLU_TAG"
+        run: |
+          for coba in 1 2 3; do
+            docker push "$IMAGE:$SPKLU_TAG" > push.log 2>&1 && exit 0
+            sleep 10
+          done
+          echo "::error::$(tail -1 push.log)"; exit 1

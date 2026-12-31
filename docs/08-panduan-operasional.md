@@ -10,12 +10,12 @@
 
 ## Merilis versi baru
 
-1. Jalankan semua tes, lalu ubah `version` di `pyproject.toml` dan `api/main.py`, misalnya menjadi `2.1.3`. Commit dan push.
+1. Jalankan semua tes, lalu ubah `version` di `pyproject.toml` dan `api/main.py`, misalnya menjadi `2.1.4`. Commit dan push.
 2. Beri tanda versi yang sama:
 
    ```bash
-   git tag v2.1.3
-   git push origin v2.1.3
+   git tag v2.1.4
+   git push origin v2.1.4
    ```
 
 3. Tunggu pekerjaan **Rilis** di tab **Actions** selesai, sekitar tiga menit. Image dibuat dan diuji di GitHub, jadi server hanya mengunduh.
@@ -23,7 +23,7 @@
 
    ```bash
    cd ~/spklu-optimizer
-   ./rilis.sh 2.1.3
+   ./rilis.sh 2.1.4
    ```
 
 Bila versi baru tidak sehat, `rilis.sh` menjalankan lagi versi sebelumnya. Untuk kembali ke versi lama kapan saja, jalankan `./rilis.sh` dengan nomor versi itu.
