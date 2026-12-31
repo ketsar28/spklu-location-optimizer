@@ -1,6 +1,6 @@
 # Status proyek
 
-Diperbarui 31 Desember 2026.
+Diperbarui 1 Januari 2027.
 
 ## Yang sedang jalan
 
@@ -56,10 +56,11 @@ Diperbarui 31 Desember 2026.
 
 - **Data terbaru:** daftar kunci gratis di NLR, lalu jalankan [langkah memperbarui data](../08-panduan-operasional.md#memperbarui-data).
 - **Search Console:** daftarkan alamat baru dan kirim `sitemap.xml`. Lihat [panduan](../08-panduan-operasional.md#halaman-pengenalan-dan-mesin-pencari).
-- **Uraian dan topik repo** di GitHub, bagian About.
+- **Uraian, alamat situs, dan topik repo** di GitHub, bagian About. Ketiganya masih kosong.
 - **Hugging Face:** salinan aplikasi di sana masih versi lama. Perbarui atau hapus.
 - **BigQuery:** bila masih dipakai, periksa kuncinya di pengaturan rahasia Streamlit Cloud.
 - **Lisensi kode:** belum dipilih.
+- **HP sungguhan:** gerakan dan sentuhan baru dicoba di Chrome berukuran HP. Cek sekali di Android dan iPhone.
 
 ## Berikutnya
 
