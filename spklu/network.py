@@ -9,7 +9,7 @@ from .errors import SpkluError
 
 FIRST_YEAR = 2010
 KINDS = ("semua", "cepat", "biasa")
-MAX_ZONES = 12
+MAX_ZONES = 8
 
 
 def pick(
