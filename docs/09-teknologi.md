@@ -26,8 +26,9 @@ Hanya untuk pengembangan: pytest, Playwright, Ruff, scikit-learn (melatih dan me
 | Layanan | Dipakai untuk | Bila mati |
 |---|---|---|
 | CARTO dan OpenStreetMap | Gambar dasar peta | Peta polos, titik tetap tampil |
-| Streamlit Community Cloud | Menjalankan aplikasi | Pakai Docker |
-| GitHub Pages | Halaman pengenalan | Aplikasi tidak terpengaruh |
+| VPS dengan Docker dan nginx | Menjalankan aplikasi utama | Pakai cadangan di Streamlit Cloud |
+| Streamlit Community Cloud | Cadangan gratis | Aplikasi utama tidak terpengaruh |
+| GitHub Actions dan GHCR | Menguji, membuat, dan menyimpan image | Versi yang terpasang tetap berjalan |
 | AFDC dan Census Bureau | Memperbarui data, hanya lewat skrip | Data lama tetap dipakai |
 
 Pengunjung tidak mengirim data ke layanan lain selain permintaan gambar peta.

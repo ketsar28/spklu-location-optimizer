@@ -2,7 +2,7 @@
 
 Aplikasi web untuk memilih lokasi stasiun pengisian kendaraan listrik umum (SPKLU) di Amerika Serikat. Aplikasi mencari wilayah yang masih kekurangan colokan, memilih lokasi baru yang menjangkau paling banyak, lalu menghitung kapan modalnya kembali.
 
-**Buka aplikasinya: https://spklu-location-optimizer.streamlit.app**
+**Buka aplikasinya: https://spklu.ketsarali.my.id**
 
 ![Beranda dengan peta stasiun pengisian di Amerika Serikat](docs/gambar/beranda.webp)
 
@@ -59,6 +59,7 @@ Tidak perlu akun, database, atau kunci apa pun.
 | [07 · Pengujian](docs/07-pengujian.md) | Jenis tes, cara menjalankan, dan hasil ukur kecepatan |
 | [08 · Panduan operasional](docs/08-panduan-operasional.md) | Rilis, memperbarui data, dan mengatasi gangguan |
 | [09 · Teknologi](docs/09-teknologi.md) | Paket, layanan, dan alasan memakainya |
+| [10 · Keamanan](docs/10-keamanan.md) | Perlindungan yang terpasang dan kebiasaan yang perlu dijaga |
 | [Konteks proyek](docs/konteks/README.md) | Bahan untuk siapa pun yang akan melanjutkan proyek ini, termasuk rencana fitur |
 
 ## Data

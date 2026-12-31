@@ -10,7 +10,7 @@ Kalimat siap salin lainnya ada di [contoh-permintaan.md](contoh-permintaan.md).
 
 ## Proyek ini dalam satu paragraf
 
-Aplikasi web yang memilih lokasi stasiun pengisian mobil listrik di Amerika Serikat. Model regresi Poisson memperkirakan jumlah colokan yang wajar di setiap kode pos, selisihnya dengan yang ada menjadi kekurangan, lalu pencarian kombinasi memilih lokasi yang menjangkau paling banyak. Tampilannya memakai Streamlit, tersedia juga REST API dengan FastAPI. Tidak ada database maupun login. Alamatnya https://spklu-location-optimizer.streamlit.app, dan setiap push ke `main` langsung merilisnya.
+Aplikasi web yang memilih lokasi stasiun pengisian mobil listrik di Amerika Serikat. Model regresi Poisson memperkirakan jumlah colokan yang wajar di setiap kode pos, selisihnya dengan yang ada menjadi kekurangan, lalu pencarian kombinasi memilih lokasi yang menjangkau paling banyak. Tampilannya memakai Streamlit, tersedia juga REST API dengan FastAPI. Tidak ada database maupun login. Alamatnya https://spklu.ketsarali.my.id, dirilis dengan menandai versi. Salinan cadangan di Streamlit Cloud mengikuti `main`.
 
 ## Isi folder ini
 

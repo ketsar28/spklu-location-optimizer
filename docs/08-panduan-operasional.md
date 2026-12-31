@@ -1,12 +1,61 @@
 # 08 · Panduan operasional
 
-## Rilis
+## Alamat
 
-Setiap push ke `main` langsung merilis https://spklu-location-optimizer.streamlit.app. Jalankan semua tes lebih dulu.
+| Alamat | Isi | Diperbarui saat |
+|---|---|---|
+| https://spklu.ketsarali.my.id | Aplikasi utama di VPS | Versi baru ditandai dan dipasang |
+| https://spklu.ketsarali.my.id/info/ | Halaman pengenalan untuk mesin pencari | Bersama aplikasi utama |
+| https://spklu-location-optimizer.streamlit.app | Cadangan gratis di Streamlit Cloud | Setiap push ke `main` |
 
-Pengaturan di Streamlit Cloud: berkas utama `spklu_app.py`, Python 3.11 atau lebih baru. Versi Python hanya bisa dipilih saat aplikasi dibuat, di **Advanced settings**.
+## Merilis versi baru
 
-Bila rilis bermasalah, kembalikan dengan `git revert <commit>` lalu push.
+1. Jalankan semua tes, lalu ubah `version` di `pyproject.toml` dan `api/main.py`, misalnya menjadi `2.1.1`. Commit dan push.
+2. Beri tanda versi yang sama:
+
+   ```bash
+   git tag v2.1.1
+   git push origin v2.1.1
+   ```
+
+3. Tunggu pekerjaan **Rilis** di tab **Actions** selesai, sekitar tiga menit. Image dibuat dan diuji di GitHub, jadi server hanya mengunduh.
+4. Di server:
+
+   ```bash
+   cd ~/spklu-optimizer
+   ./rilis.sh 2.1.1
+   ```
+
+Bila versi baru tidak sehat, `rilis.sh` menjalankan lagi versi sebelumnya. Untuk kembali ke versi lama kapan saja, jalankan `./rilis.sh` dengan nomor versi itu.
+
+Bila `infra/compose.yaml` atau `infra/rilis.sh` berubah, salin dulu dari laptop: `scp infra/compose.yaml infra/rilis.sh ubuntu@ALAMAT-SERVER:spklu-optimizer/`.
+
+### Memasang di server baru
+
+Server perlu Docker, nginx, dan certbot.
+
+1. Arahkan domain ke alamat IP server dengan catatan DNS jenis `A`.
+2. Buat folder `~/spklu-optimizer`, salin `infra/compose.yaml` dan `infra/rilis.sh` ke dalamnya, lalu jalankan `./rilis.sh` dengan nomor versi terbaru.
+3. Salin `infra/nginx.conf` ke `/etc/nginx/sites-available/spklu.ketsarali.my.id`. Bila domainnya lain, ganti di berkas itu, di `compose.yaml`, dan di `scripts/buat_situs.py`. Lalu:
+
+   ```bash
+   sudo ln -s /etc/nginx/sites-available/spklu.ketsarali.my.id /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d spklu.ketsarali.my.id --redirect
+   ```
+
+### Melihat keadaan di server
+
+```bash
+cd ~/spklu-optimizer
+sudo docker compose ps
+sudo docker compose logs --tail 50
+sudo docker stats --no-stream
+```
+
+### Streamlit Cloud
+
+Berkas utama `spklu_app.py`, Python 3.11 atau lebih baru. Versi Python hanya bisa dipilih saat aplikasi dibuat, di **Advanced settings**. Bila bermasalah, kembalikan dengan `git revert <commit>` lalu push.
 
 ## Memperbarui data
 
@@ -50,19 +99,24 @@ Berkas rahasia tidak boleh ikut commit dan sudah ada di `.gitignore`.
 
 ## Halaman pengenalan dan mesin pencari
 
-Streamlit mengirim halaman kosong ke mesin pencari. Karena itu ada halaman pengenalan statis dalam dua bahasa.
+Streamlit mengirim halaman kosong ke mesin pencari. Ada dua hal yang mengatasinya:
 
-1. Di GitHub buka **Settings > Pages**, lalu pilih **Source: GitHub Actions**.
-2. Jalankan alur kerja **Situs** dari tab **Actions**. Alamatnya https://ketsar28.github.io/spklu-location-optimizer/.
-3. Tambahkan alamat itu di [Google Search Console](https://search.google.com/search-console). Berkas verifikasinya ditaruh di `situs/publik/`.
-4. Kirim `sitemap.xml`.
-5. Isi **About** di halaman utama repo dengan uraian, alamat aplikasi, dan topik seperti `ev-charging`, `optimization`, `streamlit`.
+- nginx mengisi judul, uraian, dan gambar pratinjau di setiap halaman aplikasi. Teksnya ada di `infra/nginx.conf`.
+- Halaman pengenalan dua bahasa di `/info/`, dibuat oleh `scripts/buat_situs.py`. Coba di komputer sendiri dengan `python -m http.server -d situs/hasil`.
+
+Supaya cepat ditemukan:
+
+1. Tambahkan https://spklu.ketsarali.my.id di [Google Search Console](https://search.google.com/search-console). Pilih verifikasi lewat DNS.
+2. Kirim `sitemap.xml` di menu **Sitemaps**.
+3. Isi **About** di halaman utama repo dengan uraian, alamat aplikasi, dan topik seperti `ev-charging`, `optimization`, `streamlit`.
 
 ## Gangguan yang mungkin terjadi
 
 | Gejala | Yang dilakukan |
 |---|---|
-| Aplikasi tertidur | Streamlit Cloud menidurkan aplikasi yang lama tidak dibuka. Tekan tombol bangunkan |
+| Tulisan "Bad Gateway" | Aplikasi di server mati. Lihat `sudo docker compose logs --tail 50`, lalu `sudo docker compose up -d` |
+| Kode 429 | Satu alamat membuka terlalu banyak sekaligus. Batasnya ada di `infra/nginx.conf` |
+| Aplikasi cadangan tertidur | Streamlit Cloud menidurkan aplikasi yang lama tidak dibuka. Tekan tombol bangunkan |
 | Peta polos tanpa jalan | Layanan peta dasar CARTO tidak terjangkau. Titik dan lokasi tetap tampil |
 | `model.json tidak cocok dengan kode` | Jalankan `python scripts/latih_model.py` |
 | Rencana besar terasa lama | Wajar untuk 200 lokasi di seluruh negeri. Pencariannya dibatasi sekitar 10 detik |
