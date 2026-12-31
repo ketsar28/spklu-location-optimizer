@@ -213,6 +213,7 @@ function addPoints(state, layer) {
 
 function clearScene(state) {
   cancelAnimationFrame(state.frame);
+  state.stopWaiting?.();
   state.playing = false;
   state.markers.forEach((item) => item.remove());
   state.markers = [];
@@ -264,7 +265,7 @@ async function drawPlan(state) {
   if (calm.matches) setValue(state, state.last);
   else {
     setValue(state, 0);
-    setPlaying(state, true);
+    state.stopWaiting = whenSeen(state.bar.parentElement, () => setPlaying(state, true));
   }
 }
 
@@ -366,6 +367,7 @@ function setValue(state, value, moving = false) {
 
 function setPlaying(state, playing) {
   cancelAnimationFrame(state.frame);
+  state.stopWaiting?.();
   state.playing = playing;
   state.button.textContent = playing ? "Jeda" : "Putar";
   if (!playing) return;
