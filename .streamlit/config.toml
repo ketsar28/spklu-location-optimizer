@@ -1,12 +1,14 @@
 [server]
 enableStaticServing = true
-maxUploadSize = 5
+maxUploadSize = 1
+maxMessageSize = 10 # MB, supaya satu kiriman tidak menghabiskan memori server
 
 [browser]
 gatherUsageStats = false
 
 [client]
 toolbarMode = "viewer"
+showErrorDetails = "none" # rinciannya tetap tercatat di log server
 
 [theme]
 font = "Overpass"

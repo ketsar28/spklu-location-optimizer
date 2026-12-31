@@ -11,6 +11,7 @@ from .planning import MAX_CUSTOM
 NAME = ("nama", "name", "lokasi", "location", "alamat", "address", "id", "zip")
 LAT = ("latitude", "lat", "lintang", "y")
 LON = ("longitude", "lon", "lng", "long", "bujur", "x")
+MAX_TEXT = 200_000
 EXAMPLE = """nama,latitude,longitude
 Presidio San Francisco,37.7989,-122.4662
 Balai Kota Oakland,37.8053,-122.2726
@@ -26,7 +27,7 @@ def _number(text: str, row: int, label: str) -> float:
     try:
         return float(text)
     except ValueError:
-        raise SpkluError(f"Baris {row}: {label} '{text}' bukan angka.") from None
+        raise SpkluError(f"Baris {row}: {label} '{text[:30]}' bukan angka.") from None
 
 
 def read_candidates(text: str) -> pd.DataFrame:
@@ -34,9 +35,14 @@ def read_candidates(text: str) -> pd.DataFrame:
     text = text.lstrip("\ufeff").strip()
     if not text:
         raise SpkluError("Berkasnya kosong.")
+    if len(text) > MAX_TEXT:
+        raise SpkluError("Berkas terlalu besar. Batasnya 200 KB.")
     first = text.splitlines()[0]
     separator = max(("\t", ";", ","), key=first.count)
-    rows = list(csv.reader(io.StringIO(text), delimiter=separator))
+    try:
+        rows = list(csv.reader(io.StringIO(text), delimiter=separator))
+    except csv.Error:
+        raise SpkluError("Susunan berkasnya rusak. Simpan ulang sebagai CSV.") from None
     header = [cell.strip().lower() for cell in rows[0]]
 
     def find(names):

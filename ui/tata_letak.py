@@ -1,5 +1,6 @@
 """Bagian yang dipakai semua halaman: gaya, kepala, kaki, tabel, angka, dan grafik."""
 
+import re
 from html import escape
 from pathlib import Path
 
@@ -29,6 +30,11 @@ def dolar(value: float) -> str:
     if size >= 999_500:
         return f"{sign}${angka(size / 1e6, 0 if size >= 1e8 else 2 if size < 1e7 else 1)} juta"
     return f"{sign}${angka(size / 1e3)} ribu" if size >= 1_000 else f"{sign}${angka(size)}"
+
+
+def polos(text: object) -> str:
+    """Teks dari pengunjung, supaya tautan atau gambar di dalamnya tidak ikut ditampilkan."""
+    return re.sub(r"([\\`*_{}\[\]()<>#!|~$:])", r"\\\1", str(text)[:300])
 
 
 def load_style() -> None:

@@ -7,7 +7,7 @@ from spklu.data import STATE_NAMES, about
 from spklu.errors import SpkluError
 from ui import data
 from ui.peta import network_map, network_names
-from ui.tata_letak import angka, chart, numbers, page_header, persen, table
+from ui.tata_letak import angka, chart, numbers, page_header, persen, polos, table
 
 page_header(
     "Stasiun yang ada",
@@ -204,4 +204,4 @@ if secret := account():
                     "Ringkasan BigQuery",
                 )
             except SpkluError as error:
-                st.error(str(error))
+                st.error(polos(error))

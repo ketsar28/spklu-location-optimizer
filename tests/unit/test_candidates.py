@@ -28,6 +28,8 @@ def test_nama_kosong_dan_kembar_dibedakan():
         ("nama,lat,lon\nA,34,-118\nB,-118,34", "Baris 3"),
         ("nama,lat,lon\nA,34", "Baris 2"),
         ("nama,lat,lon\nA,nan,-118", "Baris 2"),
+        ("nama,lat,lon\n" + "A" * 150_000 + ",34,-118", "rusak"),
+        ("nama,lat,lon\n" + "A,34,-118\n" * 25_000, "terlalu besar"),
     ],
 )
 def test_kesalahan_menyebut_letaknya(text, message):

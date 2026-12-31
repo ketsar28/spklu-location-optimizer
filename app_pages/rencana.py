@@ -9,7 +9,7 @@ from spklu.export import to_csv, to_geojson
 from spklu.planning import GOALS, MAX_SITES, RADIUS, Settings
 from ui import data
 from ui.peta import plan_map
-from ui.tata_letak import angka, chart, numbers, page_header, persen, table, verdict
+from ui.tata_letak import angka, chart, numbers, page_header, persen, polos, table, verdict
 from ui.unggah import upload_box
 
 page_header(
@@ -94,15 +94,19 @@ with left:
             help="Untuk merencanakan beberapa tahun ke depan, saat mobil listrik bertambah.",
         )
         with st.expander("Lokasi wajib dan yang dihindari"):
-            required = st.text_input("Harus dibangun", key="wajib", placeholder="90012, 94103")
-            excluded = st.text_input("Jangan dipilih", key="hindari", placeholder="90210")
+            required = st.text_input(
+                "Harus dibangun", key="wajib", max_chars=1500, placeholder="90012, 94103"
+            )
+            excluded = st.text_input(
+                "Jangan dipilih", key="hindari", max_chars=1500, placeholder="90210"
+            )
         pressed = st.form_submit_button("Hitung rencana", type="primary", width="stretch")
 
     with st.expander("Pakai calon lokasi sendiri", expanded="calon" in state):
         if "calon" in state:
             rows = state.calon["rows"]
             st.markdown(
-                f"**{state.calon['name']}** berisi {angka(len(rows))} calon. "
+                f"**{polos(state.calon['name'])}** berisi {angka(len(rows))} calon. "
                 "Rencana hanya memilih dari daftar ini."
             )
             table(
@@ -120,7 +124,7 @@ with left:
             "calon_unggah",
         )
         if "calon_galat" in state:
-            st.error(state.calon_galat)
+            st.error(polos(state.calon_galat))
         st.download_button("Unduh contoh berkas", EXAMPLE, "contoh-calon.csv", "text/csv")
 
 if pressed:
@@ -159,7 +163,7 @@ with right:
         with st.spinner("Menghitung kombinasi lokasi terbaik"):
             plan = data.plan(rules)
     except SpkluError as error:
-        st.error(str(error))
+        st.error(polos(error))
         st.stop()
 
     count, share = len(plan.sites), plan.reached / plan.total

@@ -7,7 +7,7 @@ from spklu.demand import model, what_if
 from spklu.errors import SpkluError
 from spklu.planning import RADIUS, area_at, find_area, nearby_stations, similar_areas, supply
 from ui.peta import area_map
-from ui.tata_letak import angka, chart, numbers, page_header, persen, table, verdict
+from ui.tata_letak import angka, chart, numbers, page_header, persen, polos, table, verdict
 
 page_header(
     "Cek wilayah",
@@ -38,10 +38,10 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
 try:
     area = find_area(state.kode)
 except SpkluError as error:
-    st.error(str(error))
+    st.error(polos(error))
     st.stop()
 if "cek_galat" in state:
-    st.warning(state.pop("cek_galat"))
+    st.warning(polos(state.pop("cek_galat")))
 if state.get("kode_terakhir") != area["zip"]:
     for name in [name for name in state if name.startswith("andai_")]:
         del state[name]  # simulasi wilayah sebelumnya tidak terbawa
