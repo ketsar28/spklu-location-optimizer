@@ -5,7 +5,8 @@ Halaman ini berisi teks biasa, cepat dibuka, dan mengarah ke aplikasi.
 
     python scripts/buat_situs.py            # hasilnya di situs/hasil/
 
-GitHub Actions menjalankannya pada setiap push. Hanya memakai pustaka bawaan Python.
+Alur kerja Rilis memasukkan hasilnya ke image, lalu nginx menyajikannya di /info/.
+Hanya memakai pustaka bawaan Python.
 """
 
 import json
@@ -18,8 +19,9 @@ from string import Template
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE, OUTPUT = ROOT / "situs", ROOT / "situs" / "hasil"
-SITE = "https://ketsar28.github.io/spklu-location-optimizer/"
-APP = "https://spklu-location-optimizer.streamlit.app"
+APP = "https://spklu.ketsarali.my.id"
+SITE = f"{APP}/info/"
+APP_PAGES = ("", "rencana", "cek", "biaya", "stasiun", "cara-kerja")
 REPO = "https://github.com/ketsar28/spklu-location-optimizer"
 UNIT = 20_000  # satuan di static/beranda.bin
 SCALE = 1_000  # satuan di gambar SVG
@@ -128,6 +130,7 @@ def site_map(texts: dict) -> str:
         f"<url><loc>{SITE}{text['alamat']}</loc><lastmod>{date.today()}</lastmod>{links}</url>"
         for text in texts.values()
     )
+    pages += "".join(f"<url><loc>{APP}/{page}</loc></url>" for page in APP_PAGES)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
@@ -146,6 +149,9 @@ def main() -> None:
         (folder / "index.html").write_text(page, encoding="utf-8")
         print(f"{folder / 'index.html'}: {len(page.encode()) / 1000:.0f} KB")
     (OUTPUT / "sitemap.xml").write_text(site_map(texts), encoding="utf-8")
+    (OUTPUT / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {APP}/sitemap.xml\n", encoding="utf-8"
+    )
     for name in ("overpass.woff2", "logo.svg", "nama.svg"):
         shutil.copy(ROOT / "static" / name, OUTPUT)
     for name in IMAGES:
