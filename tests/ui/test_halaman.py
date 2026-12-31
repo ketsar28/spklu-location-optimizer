@@ -112,7 +112,8 @@ def test_biaya_tarif_naik_mempercepat_balik_modal():
 
 def test_biaya_menolak_daya_yang_tidak_masuk_akal():
     app = open_page(COST)
-    app.number_input[3].set_value(200).run()
+    average = next(field for field in app.number_input if "rata-rata" in field.label)
+    average.set_value(200).run()
     assert "Daya rata-rata" in app.error[0].value
 
 
