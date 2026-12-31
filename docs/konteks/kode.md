@@ -40,7 +40,8 @@ Masukan yang salah memunculkan `SpkluError` dengan pesan siap tampil.
 - **Berkas `.js` di `static/` dikirim sebagai teks.** Karena itu MapLibre dipasang lewat blob di `peta.js`.
 - **`st.html` membuang `<svg>` dan skrip.** Gambar buatan sendiri harus lewat komponen.
 - **Variabel warna `--st-*` hanya ada di dalam komponen.** Di `ui/gaya.css` pakai `light-dark()`.
-- **Menu bawaan menutupi 60 piksel teratas Beranda.** Bagian pertamanya harus diberi jarak sebesar itu.
+- **Baris atas bawaan tidak ikut tergulir.** Yang dipakai hanya menu titik tiganya. Nama aplikasi digambar sendiri di pojok meja.
+- **`st.html` membuang SVG yang ditulis langsung.** Pakai `<img src="app/static/...">`.
 - **Waktu di bingkai animasi pertama bisa lebih kecil dari `performance.now()`.** Batasi selisihnya dengan 0.
 - **Calon lokasi di tempat yang sudah cukup tidak akan terpilih.** Bila semua calon begitu, muncul pesan "sudah cukup".
 - **`streamlit.testing` tidak menjalankan JavaScript.** Yang bisa diperiksa hanya data yang dikirim ke komponen.

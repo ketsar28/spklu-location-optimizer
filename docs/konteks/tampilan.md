@@ -12,19 +12,27 @@ Konsep ini sengaja dibuat berbeda dari proyek lain milik pemilik repo. Jangan ke
 |---|---|---|---|
 | Biru | `#0b57c4` | `#4c8dff` | Stasiun yang ada, lokasi terpilih, tombol utama |
 | Oranye | `#d9590b` | `#e8691c` | Kekurangan |
-| Meja | `#0a6448` | `#0a6448` | Menu, kepala halaman, dan Beranda |
-| Kuning | `#ffcc29` | `#ffcc29` | Bidak pengunjung dan tombol utama di Beranda |
-| Latar | `#ffffff` | `#10151e` | Isi halaman |
+| Meja | `#0a6448` | `#0a6448` | Kepala halaman dan Beranda. Rak menu memakai `#06402f` |
+| Kuning | `#ffcc29` | `#ffcc29` | Bidak pengunjung, petak ajakan, dan menu yang aktif |
+| Latar | `#e4f0e8` | `#0b1713` | Halaman |
+| Kotak | `#ffffff` | `#13251e` | Setiap bagian halaman |
 
 Di papan, biru dan oranye sedikit lebih terang supaya jelas di atas hijau. Papan kesimpulan berwarna oranye memakai `#b94a06` supaya tulisan putihnya terbaca. Delapan warna zona ada di `ui/komponen/peta.js`. Zona selalu diberi nomor, karena warna saja tidak cukup untuk pengguna buta warna.
 
 ## Susunan
 
-- Kepala halaman: judul, satu kalimat penjelasan, dan tiga baris petak hias. Polanya diisi di `page_header`, satu huruf untuk satu petak.
+Susunannya sengaja berbeda dari NYC Route Planner: menunya di bawah, judulnya di tengah, dan pengaturannya mendatar.
+
+- **Menu:** rak petak di bawah layar, dibuat `rack` di `ui/tata_letak.py`. Bentuknya sama di laptop dan HP. Petak halaman yang dibuka kuning dan terangkat. Halaman baru di `PAGES` otomatis masuk ke rak.
+- **Beranda:** papan di tengah meja, judul di atasnya, dua petak ajakan di kanan, dan satu kartu kendali di bawah.
+- **Kepala halaman:** meja membulat, judul di tengah, petak hias di kiri dan kanannya. Polanya diisi di `page_header`, satu huruf untuk satu petak.
+- **Isi:** setiap bagian memakai `card(nama)`. Pengaturan menjadi satu deret di atas, lalu peta besar berdampingan dengan kesimpulan dan angka utamanya.
+- Kolom yang bersebelahan dibungkus wadah berkunci `tata...` supaya sama tinggi. Di bawah 1000 piksel kotaknya bertumpuk, dengan kesimpulan lebih dulu.
+- **Tabel:** warna judulnya dipasang juga di bingkai luar, supaya jalur penggulir tidak tampak terpotong.
 - Tombol utama dan kesimpulan punya sisi tebal seperti kepingan papan. Tombol turun saat ditekan.
-- Halaman dengan banyak isian memakai dua kolom, isian di kiri. Di bawah 1000 piksel isian pindah ke atas.
 - Kesimpulan satu kalimat selalu muncul sebelum angka dan grafik.
 - Tabel lebar menandai kolom kurang penting dengan `tambahan`, dan kolom itu hilang di HP.
+- Sisakan ruang 7 rem di bawah halaman supaya isi terakhir tidak tertutup rak.
 
 ## Grafik
 

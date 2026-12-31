@@ -6,12 +6,18 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://spklu.ketsarali.my.id, versi 2.2.1 |
+| Aplikasi | https://spklu.ketsarali.my.id, versi 2.3.0 |
 | Cadangan | https://spklu-location-optimizer.streamlit.app, mengikuti `main` |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Data | Stasiun per 18 September 2025 |
-| Tes | 149 tes utama, 21 tes browser, dan 8 tes performa |
+| Tes | 149 tes utama, 24 tes browser, dan 8 tes performa |
+
+## Versi 2.3
+
+- **Susunan baru** di semua halaman: menu berupa rak petak di bawah layar, judul di tengah, pengaturan mendatar, dan isi dalam kotak-kotak.
+- **Judul tabel** penuh sampai tepi kanan.
+- **Rencana besar** berhenti sekitar 10 detik. Sebelumnya bisa sampai satu menit dan menahan pengunjung lain.
 
 ## Versi 2.2
 

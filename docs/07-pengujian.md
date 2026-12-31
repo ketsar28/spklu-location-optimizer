@@ -13,10 +13,10 @@ ruff check . && ruff format --check .
 | Unit | `tests/unit` | Jarak, model, pemilihan lokasi, biaya, pembacaan berkas, halaman pengenalan |
 | API | `tests/api` | Jawaban benar, masukan salah, dan kolom tak dikenal |
 | Halaman | `tests/ui` | Setiap halaman terbuka, isian mengubah hasil, tautan rusak tetap aman |
-| Browser | `tests/browser` | Enam ukuran layar dari 320 piksel, tema gelap, tanpa animasi, unggah, peta, menu HP, dan tantangan yang dimainkan sampai nilai 100% |
+| Browser | `tests/browser` | Enam ukuran layar dari 320 piksel, tema gelap, tanpa animasi, unggah, peta, rak menu di tiga ukuran layar, judul tabel, dan tantangan yang dimainkan sampai nilai 100% |
 | Performa | `tests/performa` | Waktu menyusun rencana, API dengan 20 pengguna, ukuran unduhan |
 
-Total 178 tes: 149 tes utama, 21 tes browser, dan 8 tes performa. GitHub Actions menjalankan semuanya pada setiap push, dan membangun Docker Compose.
+Total 181 tes: 149 tes utama, 24 tes browser, dan 8 tes performa. GitHub Actions menjalankan semuanya pada setiap push, dan membangun Docker Compose.
 
 Pemilihan lokasi juga dicocokkan dengan pencarian semua kemungkinan pada soal kecil, supaya jawabannya pasti benar.
 
@@ -28,7 +28,10 @@ Diukur 31 Desember 2026 di satu laptop Windows. API berjalan dengan satu proses.
 |---|---|---|
 | California, 30 lokasi | 0,2 detik | 0% |
 | Seluruh AS, 50 lokasi | 1,3 detik | 0% |
-| Seluruh AS, 200 lokasi | 11,2 detik | paling jauh 0,18% |
+| Seluruh AS, 200 lokasi | 12,3 detik | paling jauh 0,39% |
+| Seluruh AS, 100 lokasi radius 20 km | 12,4 detik | paling jauh 0,51% |
+
+Dua baris terakhir diukur saat laptopnya sibuk. Rencana sebesar itu berhenti mencari setelah sekitar 10 detik. Sebelum versi 2.3, langkah terakhirnya bisa berjalan 35 sampai 55 detik tanpa memperbaiki jawaban.
 
 | API, 20 pengguna bersamaan | Per detik | Tengah | 95% selesai dalam |
 |---|---|---|---|

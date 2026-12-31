@@ -11,6 +11,8 @@ Berbentuk permainan papan. Peta Amerika Serikat tersusun dari 1.154 petak segi e
 
 Tanpa WebGL, papan 3D diganti tulisan, dan tantangannya tetap bisa dimainkan. Bila pengguna mematikan animasi di perangkatnya, semuanya langsung tampil dalam keadaan akhir.
 
+![Tantangan menaruh lima SPKLU](gambar/tantangan.webp)
+
 ## Rencana lokasi
 
 | Pengaturan | Arti |
@@ -66,4 +68,4 @@ Bila kunci BigQuery dipasang, muncul bagian tambahan untuk mengambil ringkasan l
 
 ## Tampilan
 
-Tema terang atau gelap mengikuti perangkat dan bisa diganti di menu titik tiga. Semua halaman menyesuaikan layar mulai lebar 320 piksel.
+Menunya berupa rak petak di bawah layar, mudah dijangkau jempol di HP. Tema terang atau gelap mengikuti perangkat dan bisa diganti di menu titik tiga. Semua halaman menyesuaikan layar mulai lebar 320 piksel.
