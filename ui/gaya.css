@@ -112,7 +112,8 @@
 @keyframes balik { from { opacity: 0; transform: perspective(900px) rotateX(-80deg); } }
 .putusan b { display: block; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 780; letter-spacing: -0.02em; line-height: 1.15; }
 .putusan span { display: block; margin-top: 0.35rem; line-height: 1.5; }
-.st-key-putusan { padding: 4px 0 8px; }
+/* Kartunya sedikit melebar saat dibalik, jangan sampai halamannya ikut melebar. */
+.st-key-putusan { padding: 4px 0 8px; overflow-x: clip; }
 
 .kaki { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 1.5rem; padding: 0 0.6rem; font-size: 0.94rem; }
 .kaki a { color: inherit; }
