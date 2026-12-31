@@ -225,11 +225,12 @@ function createBoard(canvas, info, tell) {
     state.turn = calm.matches ? state.aim : mix(state.turn, state.aim, 1 - Math.exp(-gap * 7));
     const aspect = width / height;
     const beside = width > 860;
+    const short = height < 777; // judulnya hanya satu baris, jadi papannya bisa naik
     const sway = calm.matches ? 0 : Math.sin(now / 5200) * 0.03;
     state.camera = {
       uTarget: [0.02, -0.06],
-      uView: [state.turn + sway, 0.74, (beside ? 3.2 : 2.75) * clamp((beside ? 1.72 : 1.4) / aspect, 1, 2.4), 2.05],
-      uShift: beside ? [0.37, 0.06] : [0, 0.03],
+      uView: [state.turn + sway, 0.8, (beside ? (short ? 3.2 : 3.4) : 2.35) * clamp((beside ? 1.6 : 1.3) / aspect, beside ? 1 : 0.8, 2.4), 2.05],
+      uShift: beside ? [-0.03, short ? 0.02 : -0.1] : [0, 0.03],
       uAspect: aspect,
     };
 

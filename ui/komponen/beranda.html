@@ -1,21 +1,21 @@
 <div class="beranda">
-  <svg width="0" height="0" aria-hidden="true"><defs><path id="petak" d="M0-14L14.4-7V7L0 14L-14.4 7V-7z"/></defs></svg>
+  <svg class="cetakan" width="0" height="0" aria-hidden="true"><defs><path id="petak" d="M0-14L14.4-7V7L0 14L-14.4 7V-7z"/></defs></svg>
   <section class="meja">
     <canvas aria-hidden="true"></canvas>
     <p class="papan-nama" hidden></p>
     <div class="pembuka">
       <h1>Di mana SPKLU berikutnya sebaiknya dibangun?</h1>
-      <p>Peta ini tersusun dari 1.154 petak. Sentuh, putar, dan taruh bidak Anda untuk melihat daerah mana yang masih kekurangan tempat mengisi daya.</p>
-      <div class="tombol">
-        <a href="rencana" data-buka="rencana" class="utama">Susun rencana lokasi</a>
-        <a href="#tantangan" data-gulir=".tantangan">Coba tantangannya</a>
-      </div>
+      <p>Putar papannya, sentuh petaknya, dan taruh bidak Anda di daerah yang masih kekurangan tempat mengisi daya.</p>
+    </div>
+    <div class="ajakan">
+      <a href="rencana" data-buka="rencana" class="utama"><span>Susun rencana</span></a>
+      <a href="#tantangan" data-gulir=".tantangan"><span>Main tantangan</span></a>
     </div>
     <div class="kendali">
       <div class="pilihan" role="group" aria-label="Yang ditampilkan di papan">
         <button type="button" data-mode="stasiun" aria-pressed="true">Stasiun</button>
         <button type="button" data-mode="kekurangan" aria-pressed="false">Kekurangan</button>
-        <button type="button" data-mode="terbaik" aria-pressed="false">50 lokasi terbaik</button>
+        <button type="button" data-mode="terbaik" aria-pressed="false">50 terbaik</button>
       </div>
       <p class="arti" aria-live="polite"></p>
       <label class="tahun"><span>Tahun <b>2010</b></span><input type="range" min="0" max="15" step="1" value="0" aria-label="Tahun"></label>
