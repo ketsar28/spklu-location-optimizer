@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.parquet binary
+*.woff2 binary
+*.webp binary
+*.bin binary
+*.pkl binary
+static/maplibre-gl.js -diff linguist-vendored
+static/maplibre-gl.css linguist-vendored
+riset/** linguist-documentation

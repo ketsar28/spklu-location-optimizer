@@ -29,3 +29,6 @@ google-bigquery/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Unduhan mentah untuk scripts/ambil_data.py
+data-mentah/
