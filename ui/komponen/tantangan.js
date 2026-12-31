@@ -12,6 +12,10 @@ function setupChallenge(root, game, signal) {
   const canvas = find("canvas");
   const context = canvas.getContext("2d");
   const [wide, tall] = game.ukuran.map((size) => size + 2 * game.sisi); // sisa di tepi untuk petak terluar
+  const tray = find(".sisa");
+  const pawns = Array.from({ length: game.bidak }, (_, i) => make("i"));
+  pawns.forEach((pawn, i) => pawn.style.setProperty("--n", i));
+  tray.replaceChildren(...pawns);
   const buttons = { undo: find(".batal"), best: find(".jawaban"), again: find(".ulang") };
   const state = { pieces: [], best: [], hover: null, begin: 0 };
   let city;
@@ -41,7 +45,8 @@ function setupChallenge(root, game, signal) {
     const done = !left;
     find(".nilai").textContent = number(mine);
     find(".meter").style.setProperty("--isi", `${(mine / city.terbaik) * 100}%`);
-    find(".sisa").replaceChildren(...Array.from({ length: game.bidak }, (_, i) => make("i", i < left ? "" : "terpakai")));
+    pawns.forEach((pawn, i) => pawn.classList.toggle("terpakai", i >= left));
+    tray.classList.toggle("ajak", left === game.bidak);
     buttons.undo.disabled = !state.pieces.length || state.best.length > 0;
     buttons.best.disabled = !done || state.best.length > 0;
     buttons.again.disabled = !state.pieces.length;
@@ -51,7 +56,7 @@ function setupChallenge(root, game, signal) {
         : `${score}% dari hasil terbaik. Masih ada ${number(Math.round(city.terbaik) - mine)} colokan yang bisa dijangkau.`;
     find(".kabar").textContent = state.best.length ? `Bidak biru adalah jawaban terbaik: ${number(city.terbaik)} colokan terjangkau, Anda ${number(mine)}.`
       : done ? words
-        : left === game.bidak ? "Taruh bidak pertama di petak yang paling oranye." : `Tinggal ${left} bidak. Lingkaran yang bertumpuk tidak dihitung dua kali.`;
+        : left === game.bidak ? "Taruh bidak pertama di petak yang paling oranye. Bidak bisa diambil lagi." : `Tinggal ${left} bidak. Lingkaran yang bertumpuk tidak dihitung dua kali.`;
   };
 
   const drop = (index) => {
@@ -179,9 +184,9 @@ function setupChallenge(root, game, signal) {
   };
   wake = animateWhileVisible(canvas, draw, signal);
 
-  const nearest = (event) => {
+  const nearest = ({ clientX, clientY }) => {
     const box = canvas.getBoundingClientRect();
-    const at = [(event.clientX - box.left) / scale - wide / 2, tall / 2 - (event.clientY - box.top) / scale];
+    const at = [(clientX - box.left) / scale - wide / 2, tall / 2 - (clientY - box.top) / scale];
     let [best, away] = [null, 14 ** 2];
     city.wilayah.forEach((spot, index) => {
       const far = (spot[0] - at[0]) ** 2 + (spot[1] - at[1]) ** 2;
@@ -209,8 +214,71 @@ function setupChallenge(root, game, signal) {
     const index = nearest(event);
     if (index !== state.hover) preview(index);
   }, { signal });
-  canvas.addEventListener("pointerleave", () => { if (document.activeElement !== canvas) preview(null); }, { signal });
-  canvas.addEventListener("click", (event) => press(nearest(event)), { signal });
+  // Jari yang ditahan menampilkan jangkauannya dulu, dan bisa digeser ke samping sebelum dilepas.
+  let finger = null;
+  let dropped = -1e9; // sesudah digeser, ketukan yang menyusul tidak dihitung lagi
+  const letGo = () => {
+    clearTimeout(finger?.timer);
+    finger = null;
+    preview(null);
+  };
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    const show = () => { if (finger && !state.best.length) preview(finger.index); };
+    finger = { x: event.clientX, index: nearest(event), slid: false, timer: setTimeout(show, 130) };
+  }, { signal });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!finger || !event.isPrimary) return;
+    if (Math.abs(event.clientX - finger.x) > 12) finger.slid = true;
+    const index = nearest(event);
+    if (!finger.slid || index === finger.index || state.best.length) return;
+    finger.index = index;
+    preview(index);
+  }, { signal });
+  canvas.addEventListener("pointerup", (event) => {
+    if (!finger || !event.isPrimary) return;
+    const { index, slid } = finger;
+    letGo();
+    if (!slid) return;
+    dropped = performance.now();
+    if (index !== null && !state.best.length) drop(index);
+  }, { signal });
+  canvas.addEventListener("pointercancel", () => { if (finger) letGo(); }, { signal });
+  canvas.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse" && document.activeElement !== canvas) preview(null); }, { signal });
+  canvas.addEventListener("click", (event) => { if (performance.now() - dropped > 60) press(nearest(event)); }, { signal });
+
+  // Bidak juga bisa diseret dari deretannya ke papan. Di layar sentuh letaknya sedikit di atas
+  // jari, supaya petaknya tidak tertutup.
+  const carried = make("i", "dibawa");
+  carried.hidden = true;
+  root.append(carried);
+  let hand = null;
+  const carry = (event) => {
+    const box = root.getBoundingClientRect();
+    const y = event.clientY - hand.above;
+    const index = nearest({ clientX: event.clientX, clientY: y });
+    if (index !== state.hover) preview(index);
+    carried.hidden = index !== null;
+    carried.style.transform = `translate(${event.clientX - box.left}px, ${y - box.top}px)`;
+  };
+  tray.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || state.best.length || state.pieces.length >= game.bidak) return;
+    event.preventDefault();
+    tray.setPointerCapture(event.pointerId);
+    hand = { above: event.pointerType === "mouse" ? 0 : 44 };
+    carry(event);
+  }, { signal });
+  tray.addEventListener("pointermove", (event) => { if (hand && event.isPrimary) carry(event); }, { signal });
+  const putDown = (event) => {
+    if (!hand || !event.isPrimary) return;
+    const index = event.type === "pointerup" ? state.hover : null;
+    hand = null;
+    carried.hidden = true;
+    preview(null);
+    if (index !== null) drop(index);
+  };
+  tray.addEventListener("pointerup", putDown, { signal });
+  tray.addEventListener("pointercancel", putDown, { signal });
   // Papan juga bisa dimainkan dengan tombol panah dan Enter.
   canvas.addEventListener("keydown", (event) => {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key];
