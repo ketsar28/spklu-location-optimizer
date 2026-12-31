@@ -58,6 +58,7 @@ class Settings:
 class Plan:
     settings: Settings
     sites: pd.DataFrame  # lokasi terpilih, urut dari yang sebaiknya dibangun lebih dulu
+    inside: np.ndarray  # wilayah yang ikut dihitung
     covered: np.ndarray  # wilayah yang terjangkau, sebaris dengan areas()
     total: float  # seluruh nilai yang bisa dijangkau di wilayah yang dipilih
     reached: float
@@ -186,6 +187,7 @@ def make_plan(settings: Settings, time_limit: float = 10.0) -> Plan:
     return Plan(
         settings=settings,
         sites=_describe(candidates.iloc[kept], choice.gains, weight.sum(), settings),
+        inside=inside,
         covered=covered & inside,
         total=float(weight.sum()),
         reached=choice.covered,
