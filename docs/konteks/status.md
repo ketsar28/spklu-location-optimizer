@@ -6,12 +6,24 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://spklu.ketsarali.my.id, versi 2.1.3 |
+| Aplikasi | https://spklu.ketsarali.my.id, versi 2.2.0 |
 | Cadangan | https://spklu-location-optimizer.streamlit.app, mengikuti `main` |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Data | Stasiun per 18 September 2025 |
-| Tes | 140 tes utama, 19 tes browser, dan 8 tes performa |
+| Tes | 146 tes utama, 21 tes browser, dan 8 tes performa |
+
+## Versi 2.2
+
+- **Tampilan baru** berbentuk permainan papan, supaya tidak mirip NYC Route Planner.
+- **Papan 3D** dengan 1.154 petak yang bisa diputar, disentuh, dan dibalik.
+- **Tantangan lima lokasi** di empat kota, dinilai terhadap jawaban terbaik yang terbukti.
+- Kepala halaman, tombol, kesimpulan, dan halaman pengenalan memakai gaya yang sama.
+
+## Versi 2.1
+
+- Aplikasi pindah ke VPS dengan alamat sendiri. Streamlit Cloud menjadi cadangan.
+- Perlindungan keamanan di [10 · Keamanan](../10-keamanan.md).
 
 ## Versi 2
 
@@ -22,7 +34,6 @@ Diperbarui 31 Desember 2026.
 - **Cek wilayah**: klik peta, alasan, simulasi, stasiun terdekat, dan wilayah serupa.
 - **Biaya**: balik modal, titik impas, dan perbandingan tarif.
 - **Stasiun**: pemutar tahun, saringan, dan zona.
-- **Beranda** tiga dimensi yang mengikuti gulir.
 - **REST API**, Docker Compose, tes otomatis, dan halaman pengenalan dua bahasa.
 - BigQuery menjadi opsional. Halaman tidak lagi menunggunya.
 

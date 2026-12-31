@@ -64,7 +64,7 @@ Model setara dengan melihat stasiun yang ada, padahal tidak memakainya. Californ
 ```bash
 python scripts/ambil_data.py      # mengunduh dan menyusun data
 python scripts/latih_model.py     # menulis data/model.json dan laporannya
-python scripts/buat_data_peta.py  # memperbarui peta dan angka di Beranda
+python -m scripts.buat_data_peta  # memperbarui peta dan angka di Beranda
 ```
 
 Langkah lengkapnya ada di [08 · Panduan operasional](08-panduan-operasional.md#memperbarui-data).

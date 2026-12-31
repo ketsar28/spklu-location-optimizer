@@ -25,7 +25,7 @@ flowchart LR
   C --> D
   D --> E[Aplikasi web]
   D --> F[REST API]
-  D -->|buat_data_peta.py| G[static/*.bin]
+  D -->|buat_data_peta.py| G[static/*.bin dan *.json]
   G --> E
   G -->|buat_situs.py| H[Halaman pengenalan]
 ```
@@ -50,4 +50,5 @@ flowchart LR
 - **Data ikut di repo.** Halaman terbuka tanpa menunggu layanan lain. Versi lama menunggu BigQuery pada setiap kunjungan.
 - **Model berupa JSON.** Hanya sembilan bobot, jadi tidak perlu pickle maupun scikit-learn saat aplikasi berjalan.
 - **Peta digambar di peramban.** Koordinat 76 ribu stasiun dikirim sekali sebagai berkas biner 613 KB, lalu digambar dengan WebGL.
+- **Jawaban tantangan dihitung lebih dulu.** `scripts/buat_papan.py` mencari lima lokasi terbaik di setiap kota dan menolak hasil yang belum terbukti terbaik. Peramban hanya menghitung nilai pengunjung.
 - **Satu perhitungan besar dalam satu waktu.** Semafor di `ui/data.py` menjaga memori server kecil. Hasilnya disimpan untuk 48 pengaturan terakhir.

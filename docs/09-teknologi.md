@@ -17,7 +17,9 @@ Hanya untuk pengembangan: pytest, Playwright, Ruff, scikit-learn (melatih dan me
 | Bagian | Teknologi |
 |---|---|
 | Peta | MapLibre GL JS 5, disimpan di `static/` |
-| Titik di peta dan Beranda | WebGL langsung |
+| Titik di peta | WebGL langsung |
+| Papan 3D di Beranda | WebGL 2, satu perintah gambar untuk semua petak |
+| Tantangan lima lokasi | Canvas 2D |
 | Grafik | SVG buatan sendiri di `ui/komponen/grafik.js` |
 | Huruf | Overpass, turunan huruf rambu jalan Amerika, lisensi OFL |
 

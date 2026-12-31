@@ -4,17 +4,20 @@ Aplikasi web untuk memilih lokasi stasiun pengisian kendaraan listrik umum (SPKL
 
 **Buka aplikasinya: https://spklu.ketsarali.my.id**
 
-![Beranda dengan peta stasiun pengisian di Amerika Serikat](docs/gambar/beranda.webp)
+![Beranda berupa papan permainan dari petak segi enam berbentuk Amerika Serikat](docs/gambar/beranda.webp)
 
 ## Yang bisa dilakukan
 
 | Halaman | Kegunaan |
 |---|---|
+| **Beranda** | Papan 3D yang bisa disentuh, dan tantangan menaruh lima SPKLU melawan jawaban terbaik |
 | **Rencana lokasi** | Memilih 1 sampai 200 lokasi sekaligus, per negara bagian atau seluruh negeri, lengkap dengan urutan pembangunannya. Bisa memakai daftar calon lokasi sendiri |
 | **Cek wilayah** | Klik peta atau ketik kode pos untuk melihat jumlah colokan yang wajar, yang sudah ada, dan alasannya |
 | **Biaya** | Menghitung modal, laba, lama balik modal, dan seberapa ramai stasiun harus dipakai |
 | **Stasiun** | Melihat 76.618 stasiun umum yang ada, memutar pertumbuhannya sejak 2010, dan membaginya menjadi zona |
 | **Cara kerja** | Asal angka, tingkat ketepatan, dan batasannya |
+
+![Tantangan menaruh lima SPKLU di San Francisco](docs/gambar/tantangan.webp)
 
 ![Rencana 30 lokasi di California](docs/gambar/rencana.webp)
 

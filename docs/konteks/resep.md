@@ -13,7 +13,7 @@ streamlit run spklu_app.py        # http://localhost:8501
 
 ## Menambah halaman
 
-1. Buat `app_pages/nama.py`. Mulai dengan `page_header(judul, penjelasan)` dari `ui/tata_letak.py`.
+1. Buat `app_pages/nama.py`. Mulai dengan `page_header(judul, penjelasan, petak)` dari `ui/tata_letak.py`.
 2. Daftarkan di `spklu_app.py` dengan `st.Page` dan `url_path`.
 3. Tambahkan ke tes `test_semua_halaman_terbuka_tanpa_galat` dan ke `PAGES` di tes browser.
 4. Tambahkan ke [01 · Fitur](../01-fitur.md) dan tabel di README.
@@ -23,7 +23,7 @@ streamlit run spklu_app.py        # http://localhost:8501
 1. Tambahkan sumbernya di `scripts/ambil_data.py` dan kolomnya di `areas()`.
 2. Tambahkan ke `features` dan salah satu kelompok di `GROUPS` pada `spklu/demand.py`.
 3. Jalankan `scripts/latih_model.py` dan bandingkan ketepatannya. Batalkan bila tidak naik.
-4. Jalankan `scripts/buat_data_peta.py`, lalu perbarui angka di README, [03](../03-model-kebutuhan.md), [04](../04-pemilihan-lokasi.md), dan [pengetahuan](pengetahuan.md).
+4. Jalankan `python -m scripts.buat_data_peta`, lalu perbarui angka di README, [03](../03-model-kebutuhan.md), [04](../04-pemilihan-lokasi.md), dan [pengetahuan](pengetahuan.md).
 
 ## Menambah tujuan rencana
 

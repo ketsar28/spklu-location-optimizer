@@ -2,9 +2,14 @@
 
 ## Beranda
 
-Peta tiga dimensi yang mengikuti gulir. Ceritanya empat bab: pertumbuhan stasiun sejak 2010, tempat stasiun menumpuk, menara kekurangan, lalu 50 lokasi terpilih. Di bawahnya ada penggeser untuk membandingkan rencana aplikasi dengan memilih kode pos paling ramai.
+Berbentuk permainan papan. Peta Amerika Serikat tersusun dari 1.154 petak segi enam.
 
-Bila perangkat tidak mendukung WebGL, ceritanya tampil sebagai teks. Bila pengguna mematikan animasi di perangkatnya, gambarnya diam.
+- **Papan 3D.** Petak jatuh satu per satu, lalu tiang stasiun tumbuh dari 2010 sampai 2025. Papan bisa diputar dengan menggeser, dan petak terangkat saat disentuh. Klik satu petak untuk menaruh bidak dan melihat kekurangannya. Tiga tombol membalik semua petak ke stasiun yang ada, kekurangannya, atau 50 lokasi terbaik.
+- **Lima bidak, satu kota.** Pengunjung menaruh lima SPKLU di San Francisco, Los Angeles, New York, atau Chicago, lalu nilainya dibandingkan dengan jawaban terbaik. Klik bidak untuk mengambilnya lagi. Bisa dimainkan dengan tombol panah dan Enter.
+- **Seratus petak.** Penggeser untuk membandingkan rencana aplikasi dengan memilih kode pos paling ramai. Satu petak mewakili 1% kekurangan.
+- **Empat kartu** menuju halaman lain. Gambarnya bergerak saat disentuh.
+
+Tanpa WebGL, papan 3D diganti tulisan, dan tantangannya tetap bisa dimainkan. Bila pengguna mematikan animasi di perangkatnya, semuanya langsung tampil dalam keadaan akhir.
 
 ## Rencana lokasi
 

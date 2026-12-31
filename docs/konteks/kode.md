@@ -19,7 +19,7 @@ Masukan yang salah memunculkan `SpkluError` dengan pesan siap tampil.
 
 ## Komponen peramban
 
-`component("nama")` di `ui/komponen/__init__.py` membaca `nama.html`, `nama.css`, dan `nama.js`. Isi `dasar.js` selalu disertakan di depannya.
+`component("nama")` di `ui/komponen/__init__.py` membaca `nama.html`, `nama.css`, dan `nama.js`. Isi `dasar.js` selalu disertakan di depannya. Berkas lain bisa ditambahkan lewat `parts`, seperti `papan.js` dan `tantangan.js` untuk Beranda.
 
 | Komponen | Isi `data` |
 |---|---|
@@ -31,7 +31,7 @@ Masukan yang salah memunculkan `SpkluError` dengan pesan siap tampil.
 
 ## Berkas peta
 
-`static/*.bin` dibuat oleh `scripts/buat_data_peta.py` dan dibaca `peta.js`. Urutan `wilayah.bin` harus sama dengan `areas()`. Setiap kali `data/` berubah, skrip itu wajib dijalankan lagi.
+`static/*.bin` dibuat oleh `scripts/buat_data_peta.py` dan dibaca `peta.js`. Urutan `wilayah.bin` harus sama dengan `areas()`. Setiap kali `data/` berubah, skrip itu wajib dijalankan lagi. Skrip yang sama menulis `beranda.json` dan `tantangan.json` memakai `scripts/buat_papan.py`.
 
 ## Jebakan
 
@@ -40,7 +40,7 @@ Masukan yang salah memunculkan `SpkluError` dengan pesan siap tampil.
 - **Berkas `.js` di `static/` dikirim sebagai teks.** Karena itu MapLibre dipasang lewat blob di `peta.js`.
 - **`st.html` membuang `<svg>` dan skrip.** Gambar buatan sendiri harus lewat komponen.
 - **Variabel warna `--st-*` hanya ada di dalam komponen.** Di `ui/gaya.css` pakai `light-dark()`.
-- **`uniform` yang dipakai di dua shader harus sama ketelitiannya.** Tulis `mediump` di keduanya, atau adegan Beranda gagal tampil.
+- **Menu bawaan menutupi 60 piksel teratas Beranda.** Bagian pertamanya harus diberi jarak sebesar itu.
 - **Waktu di bingkai animasi pertama bisa lebih kecil dari `performance.now()`.** Batasi selisihnya dengan 0.
 - **Calon lokasi di tempat yang sudah cukup tidak akan terpilih.** Bila semua calon begitu, muncul pesan "sudah cukup".
 - **`streamlit.testing` tidak menjalankan JavaScript.** Yang bisa diperiksa hanya data yang dikirim ke komponen.
