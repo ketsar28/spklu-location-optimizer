@@ -6,7 +6,7 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://spklu.ketsarali.my.id, versi 2.1.0 |
+| Aplikasi | https://spklu.ketsarali.my.id, versi 2.1.1 |
 | Cadangan | https://spklu-location-optimizer.streamlit.app, mengikuti `main` |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
