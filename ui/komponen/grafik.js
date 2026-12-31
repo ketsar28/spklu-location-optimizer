@@ -189,12 +189,15 @@ export default function (component) {
   const signature = JSON.stringify(data) + currentTheme(root);
   if (signature !== view.signature) {
     Object.assign(view, { data, signature, width: view.field.clientWidth });
+    view.stop?.();
     root.classList.remove("masuk");
+    root.classList.toggle("tunggu", !calm.matches);
     render(view);
-    requestAnimationFrame(() => root.classList.add("masuk"));
+    view.stop = whenSeen(root, () => root.classList.replace("tunggu", "masuk"));
   }
   return () => {
     views.get(parentElement)?.observer.disconnect();
+    views.get(parentElement)?.stop?.();
     views.delete(parentElement);
   };
 }

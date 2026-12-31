@@ -29,6 +29,21 @@ function currentTheme(element) {
   return 0.299 * r + 0.587 * g + 0.114 * b < 128 ? "dark" : "light";
 }
 
+// Menjalankan `job` sekali, saat elemennya sudah terlihat. Di HP kebanyakan isi baru terlihat
+// setelah digulir, jadi gerakannya tidak boleh habis lebih dulu. `wait` dipanggil bila belum terlihat.
+function whenSeen(element, job, wait) {
+  let first = true;
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      observer.disconnect();
+      job();
+    } else if (first) wait?.();
+    first = false;
+  }, { threshold: 0.3, rootMargin: "0px 0px -60px" });
+  observer.observe(element);
+  return () => observer.disconnect();
+}
+
 // Animasi hanya berjalan saat elemennya terlihat. `draw` mengembalikan false bila sudah diam.
 function animateWhileVisible(element, draw, signal) {
   let frame = 0;

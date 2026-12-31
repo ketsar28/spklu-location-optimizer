@@ -15,6 +15,10 @@ svg text { fill: currentColor; font: 0.82rem var(--st-font); opacity: 0.78; }
 .sorot { stroke: currentColor; stroke-dasharray: 3 4; opacity: 0.6; }
 .tanda { stroke: var(--st-background-color); stroke-width: 2; }
 .redup { opacity: 0.45; }
+/* Belum terlihat di layar: gambarnya menunggu. */
+.tunggu .garis { stroke-dashoffset: 1; }
+.tunggu .batang { transform: scaleY(0); }
+.tunggu .lajur i { transform: scaleX(0); }
 @keyframes gambar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes tumbuh { from { transform: scaleY(0); } }
 @keyframes melebar { from { transform: scaleX(0); } }
