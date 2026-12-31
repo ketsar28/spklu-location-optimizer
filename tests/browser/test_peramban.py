@@ -385,5 +385,7 @@ def test_judul_tabel_penuh_sampai_jalur_penggulir(page, url):
     page.goto(f"{url}/rencana?wilayah=NV&lokasi=9&radius=10&tujuan=kekurangan&naik=0")
     frame = page.locator(".tabel").first
     head = frame.locator("th").first
+    frame.evaluate("node => node.scrollIntoView({ block: 'center' })")
+    page.wait_for_timeout(300)  # kotaknya baru berukuran penuh setelah terlihat
     assert abs(head.bounding_box()["height"] - 59.2) < 1
     assert "59.2px" in frame.evaluate("node => getComputedStyle(node).backgroundSize")
