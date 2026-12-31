@@ -10,7 +10,7 @@ Aplikasi web untuk memilih lokasi stasiun pengisian kendaraan listrik umum (SPKL
 
 | Halaman | Kegunaan |
 |---|---|
-| **Beranda** | Papan 3D yang bisa disentuh, dan tantangan menaruh lima SPKLU melawan jawaban terbaik |
+| **Beranda** | Papan 3D yang bisa diputar dan disentuh, dan tantangan menaruh lima SPKLU melawan jawaban terbaik |
 | **Rencana lokasi** | Memilih 1 sampai 200 lokasi sekaligus, per negara bagian atau seluruh negeri, lengkap dengan urutan pembangunannya. Bisa memakai daftar calon lokasi sendiri |
 | **Cek wilayah** | Klik peta atau ketik kode pos untuk melihat jumlah colokan yang wajar, yang sudah ada, dan alasannya |
 | **Biaya** | Menghitung modal, laba, lama balik modal, dan seberapa ramai stasiun harus dipakai |

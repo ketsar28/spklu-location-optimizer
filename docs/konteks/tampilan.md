@@ -50,6 +50,10 @@ Susunannya sengaja berbeda dari NYC Route Planner: menunya di bawah, judulnya di
 
 - Setiap petak punya waktunya sendiri: jatuh, terangkat, dan berbalik berurutan dari titik yang disentuh.
 - Angka bergulir ke nilai barunya, grafik tumbuh sekali, dan lokasi turun ke peta sesuai urutan pembangunan.
+- Gerakan sekali jalan memakai `whenSeen` di `dasar.js`, supaya tidak habis sebelum digulir sampai ke sana.
+- Setiap gerakan yang muncul karena kursor harus punya padanan di layar sentuh: bergantian sendiri lewat `takeTurns` di `beranda.js`, atau mengikuti jari.
+- Kotak yang masih di bawah layar dibagikan mengikuti guliran (`animation-timeline: view()`). Peramban lama memakai gerakan masuk biasa.
+- Papan memakai `touch-action: pan-y`, jadi geseran ke samping milik papan dan geseran tegak tetap menggulir halaman.
 - Tidak ada gerakan yang menghalangi membaca atau menekan tombol.
 - Semua gerakan mati bila `prefers-reduced-motion` aktif.
 

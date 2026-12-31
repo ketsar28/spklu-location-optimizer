@@ -4,10 +4,10 @@
 
 Berbentuk permainan papan. Peta Amerika Serikat tersusun dari 1.154 petak segi enam.
 
-- **Papan 3D.** Petak jatuh satu per satu, lalu tiang stasiun tumbuh dari 2010 sampai 2025. Papan bisa diputar dengan menggeser, dan petak terangkat saat disentuh. Klik satu petak untuk menaruh bidak dan melihat kekurangannya. Tiga tombol membalik semua petak ke stasiun yang ada, kekurangannya, atau 50 lokasi terbaik.
+- **Papan 3D.** Petak jatuh satu per satu, lalu tiang stasiun tumbuh dari 2010 sampai 2025. Papan bisa diputar atau dilempar dengan menggeser, petak terangkat saat disentuh, dan papan beriak sendiri bila didiamkan. Klik satu petak untuk menaruh bidak dan melihat kekurangannya. Tiga tombol membalik semua petak ke stasiun yang ada, kekurangannya, atau 50 lokasi terbaik.
 - **Lima bidak, satu kota.** Pengunjung menaruh lima SPKLU di San Francisco, Los Angeles, New York, atau Chicago, lalu nilainya dibandingkan dengan jawaban terbaik. Klik bidak untuk mengambilnya lagi. Bisa dimainkan dengan tombol panah dan Enter.
 - **Seratus petak.** Penggeser untuk membandingkan rencana aplikasi dengan memilih kode pos paling ramai. Satu petak mewakili 1% kekurangan.
-- **Empat kartu** menuju halaman lain. Gambarnya bergerak saat disentuh.
+- **Empat kartu** menuju halaman lain. Gambarnya bergerak saat didekati kursor. Di HP keempatnya terangkat bergantian.
 
 Tanpa WebGL, papan 3D diganti tulisan, dan tantangannya tetap bisa dimainkan. Bila pengguna mematikan animasi di perangkatnya, semuanya langsung tampil dalam keadaan akhir.
 
@@ -67,5 +67,7 @@ Saring menurut wilayah, jaringan, dan jenis pengisian. Pemutar menampilkan stasi
 Bila kunci BigQuery dipasang, muncul bagian tambahan untuk mengambil ringkasan langsung dari tabel. Lihat [08 · Panduan operasional](08-panduan-operasional.md#bigquery-opsional).
 
 ## Tampilan
+
+Di HP, setiap bagian dibagikan seperti kartu saat digulir, dan angka, grafik, serta peta baru bergerak setelah terlihat.
 
 Menunya berupa rak petak di bawah layar, mudah dijangkau jempol di HP. Tema terang atau gelap mengikuti perangkat dan bisa diganti di menu titik tiga. Semua halaman menyesuaikan layar mulai lebar 320 piksel.
