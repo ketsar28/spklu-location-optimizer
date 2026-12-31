@@ -1,0 +1,7 @@
+# Dipakai REST API (api/main.py).
+numpy>=2.1,<3
+pandas>=2.2.3,<4
+pyarrow>=17
+scipy>=1.14,<2
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
