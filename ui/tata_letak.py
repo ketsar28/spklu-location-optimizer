@@ -10,7 +10,6 @@ from .komponen import component
 
 REPO = "https://github.com/ketsar28/spklu-location-optimizer"
 STYLE = Path(__file__).parent / "gaya.css"
-_MENU = component("menu")
 _NUMBERS = component("angka")
 _CHART = component("grafik")
 
@@ -41,22 +40,47 @@ def load_style() -> None:
     st.html(STYLE)
 
 
+def rack(pages: list, current) -> None:
+    """Menu berupa rak petak di bawah layar. Petak halaman yang dibuka terangkat."""
+    short = {"Rencana lokasi": "Rencana", "Cek wilayah": "Wilayah"}
+    order = next(i for i, page in enumerate(pages, 1) if page.url_path == current.url_path)
+    st.html('<img class="nama" src="app/static/nama.svg" alt="SPKLU Optimizer">')
+    with st.container(key="rak", horizontal=True):
+        for page in pages:
+            st.page_link(page, label=short.get(page.title, page.title))
+    st.html(
+        f"<style>.st-key-rak > :nth-child({order}) a {{ background: var(--kuning); "
+        "transform: translateY(-9px); box-shadow: 0 7px 0 #c08f00; "
+        "animation: angkat 0.55s var(--lenting); }}</style>".replace("}}", "}")
+    )
+
+
 def page_header(title: str, lead: str, tiles: tuple[str, str, str]) -> None:
-    """Judul halaman dengan tiga baris petak hias.
+    """Judul di tengah meja, diapit petak hias di kiri dan kanannya.
 
     Satu huruf satu petak: p putih, b biru, o oranye, m oranye muda, k kuning, t tanpa petak.
     """
     order = iter(range(99))
-    rows = "".join(
-        "<div>"
-        + "".join(f'<i class="{tone}" style="--n:{next(order)}"></i>' for tone in row)
-        + "</div>"
-        for row in tiles
-    )
+
+    def side(name: str, part: slice) -> str:
+        rows = "".join(
+            "<div>"
+            + "".join(f'<i class="{tone}" style="--n:{next(order)}"></i>' for tone in row[part])
+            + "</div>"
+            for row in tiles
+        )
+        return f'<div class="petak {name}" aria-hidden="true">{rows}</div>'
+
     st.html(
-        f'<header class="kepala"><div><h1>{escape(title)}</h1><p>{escape(lead)}</p></div>'
-        f'<div class="petak" aria-hidden="true">{rows}</div></header>'
+        f'<header class="kepala">{side("kiri", slice(0, 4))}'
+        f"<div><h1>{escape(title)}</h1><p>{escape(lead)}</p></div>"
+        f"{side('kanan', slice(5, 9))}</header>"
     )
+
+
+def card(name: str):
+    """Kotak berlatar putih untuk satu bagian halaman."""
+    return st.container(key=f"kotak_{name}")
 
 
 def footer() -> None:
@@ -66,7 +90,6 @@ def footer() -> None:
         <span><a href="{REPO}" target="_blank" rel="noopener">Kode sumber di GitHub</a></span>
         </footer>"""
     )
-    _MENU(key="menu_hp")
 
 
 def verdict(title: str, detail: str, short: bool) -> None:
@@ -103,6 +126,6 @@ def table(columns: list[tuple[str, str]], rows: list[list], label: str) -> None:
         for row in rows
     )
     st.html(
-        f'<div class="tabel" tabindex="0" role="region" aria-label="{escape(label)}">'
-        f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+        f'<div class="tabel"><div tabindex="0" role="region" aria-label="{escape(label)}">'
+        f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div></div>"
     )

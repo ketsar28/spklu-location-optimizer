@@ -1,12 +1,12 @@
 /* Warna dan huruf dasar diatur di .streamlit/config.toml. Berkas ini hanya untuk
    bagian yang tidak bisa dibuat dengan komponen bawaan. */
 
-:root { --meja: #0a6448; --meja-tua: #074a36; --rambu: #0b57c4; --kuning: #ffcc29; --lenting: cubic-bezier(0.3, 1.5, 0.5, 1); }
+:root { --meja: #0a6448; --meja-tua: #06402f; --rambu: #0b57c4; --kuning: #ffcc29; --tinta: #0b2a20; --kartu: light-dark(#fff, #13251e); --tepi: 12px; --lenting: cubic-bezier(0.3, 1.5, 0.5, 1); }
 
 [data-testid="stMainBlockContainer"] {
-  max-width: 1320px;
+  max-width: 1480px;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 3vw, 2.5rem);
+  padding: var(--tepi) clamp(var(--tepi), 2vw, 2rem) 7.5rem;
 }
 
 /* Tombol setebal petak, dan turun saat ditekan. Birunya sama di kedua tema supaya terbaca. */
@@ -15,27 +15,49 @@
 [data-testid^="stBaseButton-"] { transition: transform 0.2s var(--lenting), box-shadow 0.2s, background 0.15s ease; }
 [data-testid^="stBaseButton-primary"]:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #083f90; }
 
-/* Menu hijau di semua halaman, menyatu dengan kepala halaman. */
-[data-testid="stHeader"] { background: var(--meja); color: #fff; }
-[data-testid="stHeader"] :is(a, a *, button, button *) { color: #fff; }
+/* Dari baris atas bawaan hanya menu titik tiga yang dipakai, sebagai tombol bulat di pojok. */
+[data-testid="stHeader"] { left: auto; right: clamp(1.3rem, 3vw, 3rem); top: 24px; width: auto; height: auto; min-height: 0; padding: 0; background: none; }
+[data-testid="stToolbar"] { height: auto; padding: 0; }
+[data-testid="stMainMenu"] button, [data-testid="stMainMenuButton"] { border-radius: 50%; background: var(--meja-tua) !important; color: #fff; }
 
-/* Kepala halaman: meja permainan dengan sebaris petak yang jatuh satu per satu.
-   Warnanya sampai ke tepi layar lewat border-image, tanpa menambah lebar halaman. */
+/* Nama aplikasi menumpang di pojok meja dan ikut tergulir. */
+[data-testid="stMainBlockContainer"] { position: relative; }
+.nama { position: absolute; z-index: 2; top: 18px; left: calc(clamp(var(--tepi), 2vw, 2rem) + clamp(0.8rem, 1.4vw, 1.5rem)); width: clamp(168px, 14vw, 206px); pointer-events: none; }
+[data-testid="stElementContainer"]:has(> [data-testid="stHtml"] > :is(.nama, style)) { position: absolute; z-index: 3; inset: 0 auto auto 0; width: auto; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-rak) { position: absolute; inset: 0 auto auto 0; width: 0; animation: none !important; }
+
+/* Menu: rak petak di bawah layar, bentuknya sama di laptop dan HP. */
+.st-key-rak { position: fixed; z-index: 999980; left: 50%; bottom: 14px; translate: -50% 0; width: max-content; max-width: calc(100vw - 16px); flex-wrap: nowrap; gap: 6px; padding: 8px 8px 11px; border-radius: 20px; background: var(--meja-tua); box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.28), 0 0 0 1px rgb(255 255 255 / 0.13), 0 14px 34px rgb(2 24 17 / 0.42); }
+.st-key-rak > * { width: auto !important; min-width: 0; flex: 0 1 auto; }
+.st-key-rak a { display: flex; align-items: center; justify-content: center; gap: 0; width: 100%; min-height: 44px; margin: 0; padding: 0 1.15rem; border-radius: 12px; background: #f1f7f1; box-shadow: 0 4px 0 #b9cfc2; transition: transform 0.28s var(--lenting), background 0.2s, box-shadow 0.2s; }
+.st-key-rak a :is(p, span, div) { margin: 0; padding: 0; color: var(--tinta); font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.st-key-rak a span { flex: none; }
+.st-key-rak a:hover { background: #fff; transform: translateY(-7px); box-shadow: 0 8px 0 #b9cfc2; }
+.st-key-rak a:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9cfc2; }
+.st-key-rak a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@keyframes angkat { from { transform: translateY(2px) rotateX(180deg); background: #f1f7f1; } }
+
+/* Kepala halaman: meja membulat dengan judul di tengah dan petak yang jatuh satu per satu. */
 .kepala {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 1fr minmax(0, 44rem) 1fr;
   align-items: center;
-  gap: 1rem 2.5rem;
-  min-height: 11.5rem;
-  padding: 0.6rem 0 1.7rem;
-  margin-bottom: 1.6rem;
-  border-image: linear-gradient(var(--meja), var(--meja)) fill 0 / 0 / 80px 100vw 0;
+  gap: 1rem 2rem;
+  min-height: 12.5rem;
+  padding: 2.4rem clamp(1rem, 3vw, 3rem) 1.4rem;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at 50% 30%, #11805d, var(--meja) 62%, #085039);
   color: #fff;
+  text-align: center;
+  overflow: hidden;
 }
-.kepala h1 { margin: 0; padding: 0; color: #fff; font-size: clamp(2.1rem, 1.4rem + 2.7vw, 3.7rem); font-weight: 820; letter-spacing: -0.036em; line-height: 1.02; text-wrap: balance; animation: naik 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.kepala p { margin: 0.8rem 0 0; max-width: 34em; color: #dff3e9; font-size: 1.1rem; line-height: 1.5; text-wrap: pretty; animation: naik 0.7s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.petak { --lebar: clamp(38px, 4.1vw, 56px); padding-right: calc(var(--lebar) / 2); }
+.kepala h1 { margin: 0; padding: 0; color: #fff; font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.3rem); font-weight: 820; letter-spacing: -0.038em; line-height: 1; text-wrap: balance; animation: naik 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.kepala p { margin: 0.8rem auto 0; max-width: 32em; color: #dff3e9; font-size: 1.1rem; line-height: 1.5; text-wrap: balance; animation: naik 0.7s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.petak { --lebar: clamp(38px, 3.7vw, 54px); padding-right: calc(var(--lebar) / 2); }
+/* Petaknya sedikit turun supaya tidak menimpa nama aplikasi, dan terpotong tepi meja. */
+@media (min-width: 1001px) { .petak { align-self: start; margin: 1.7rem 0 -4rem; } }
+.petak.kiri { justify-self: end; }
+.petak.kanan { justify-self: start; }
 .petak div { display: flex; margin-bottom: calc(var(--lebar) * -0.23); }
 .petak div:nth-child(even) { transform: translateX(50%); transform: translateX(calc(var(--lebar) / 2)); }
 .petak i { width: var(--lebar); padding: 0 2px; animation: turun 0.75s calc(var(--n) * 38ms) both; }
@@ -57,17 +79,27 @@
 [data-testid="stVerticalBlock"] > :nth-child(5) { animation-delay: 0.2s !important; }
 [data-testid="stVerticalBlock"] > :nth-child(n + 6) { animation-delay: 0.26s !important; }
 
-/* Beranda memakai seluruh lebar layar. Latarnya sudah hijau sebelum papannya selesai dimuat. */
-.st-key-beranda { min-height: 100vh; background: var(--meja); }
-[data-testid="stMainBlockContainer"]:has(.st-key-beranda) { max-width: none; padding: 0; }
-[data-testid="stMainBlockContainer"]:has(.st-key-beranda) > [data-testid="stVerticalBlock"] { gap: 0; }
-[data-testid="stMainBlockContainer"]:has(.st-key-beranda) .kaki { margin: 0; padding: 1.5rem clamp(1.1rem, 5vw, 5rem); background: var(--meja-tua); color: #fff; }
+/* Setiap bagian halaman berdiri di kotaknya sendiri. */
+[class*="st-key-kotak_"] { padding: clamp(1rem, 1.6vw, 1.5rem); border-radius: 22px; background: var(--kartu); }
+[class*="st-key-kotak_"] :is(h2, h3) { padding-top: 0; }
 
-/* Tabel. Judul kolomnya tetap terlihat saat isinya digulir. */
-.tabel { max-height: 470px; overflow: auto; border: 1px solid rgb(127 140 165 / 0.35); border-radius: 12px; }
+/* Kotak yang bersebelahan sama tinggi: yang paling bawah di setiap kolom mengisi sisanya. */
+[class*="st-key-tata"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] { height: 100%; }
+[class*="st-key-tata"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"]:last-child { flex: 1 0 auto; }
+[class*="st-key-tata"] [data-testid="stLayoutWrapper"]:last-child > [class*="st-key-kotak_"] { height: 100%; }
+
+/* Beranda memakai seluruh lebar layar. */
+.st-key-beranda { min-height: 100vh; }
+[data-testid="stMainBlockContainer"]:has(.st-key-beranda) { max-width: none; padding: var(--tepi) var(--tepi) 7rem; }
+[data-testid="stMainBlockContainer"]:has(.st-key-beranda) > [data-testid="stVerticalBlock"] { gap: 0; }
+
+/* Tabel. Judul kolomnya tetap terlihat saat isinya digulir. Warna judul dipasang juga di bingkai
+   luar, supaya jalur penggulir di kanannya tidak tampak terpotong. */
+.tabel { --judul: light-dark(#dcebe2, #1f382f); --tinggi: 3.7rem; border-radius: 14px; background: linear-gradient(var(--judul) 0 0) top / 100% var(--tinggi) no-repeat; box-shadow: 0 0 0 1px rgb(127 160 145 / 0.35); overflow: hidden; }
+.tabel > div { max-height: 470px; overflow: auto; scrollbar-color: rgb(127 160 145 / 0.7) transparent; }
 .tabel table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
-.tabel :is(th, td) { padding: 0.62rem 0.85rem; border: 0; border-bottom: 1px solid rgb(127 140 165 / 0.22); text-align: left; vertical-align: top; }
-.tabel th { position: sticky; top: 0; z-index: 1; background: light-dark(#eff3f9, #1a2230); font-weight: 700; line-height: 1.25; vertical-align: bottom; }
+.tabel :is(th, td) { padding: 0.62rem 0.85rem; border: 0; border-bottom: 1px solid rgb(127 160 145 / 0.24); text-align: left; vertical-align: top; }
+.tabel th { position: sticky; top: 0; z-index: 1; box-sizing: border-box; height: var(--tinggi); border: 0; background: var(--judul); font-weight: 700; line-height: 1.25; vertical-align: middle; }
 .tabel .angka { text-align: right; }
 .tabel td.angka { white-space: nowrap; }
 .tabel td:has(small):not(.angka) { min-width: 9.5rem; }
@@ -82,40 +114,41 @@
 .putusan span { display: block; margin-top: 0.35rem; line-height: 1.5; }
 .st-key-putusan { padding: 4px 0 8px; }
 
-.kaki { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid rgb(127 140 165 / 0.35); font-size: 0.94rem; }
+.kaki { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 1.5rem; padding: 0 0.6rem; font-size: 0.94rem; }
 .kaki a { color: inherit; }
 
-.st-key-menu_hp { display: none; }
-
-/* Di HP, tombol menu bawaan hanya berupa panah. Diganti tulisan supaya jelas. */
-[data-testid="stExpandSidebarButton"] { width: auto; min-height: 40px; padding: 0 0.9rem; border: 1px solid rgb(255 255 255 / 0.4); border-radius: 9px; }
-[data-testid="stExpandSidebarButton"] > * { display: none; }
-[data-testid="stExpandSidebarButton"]::after { content: "Menu"; font-size: 0.95rem; font-weight: 650; }
-[data-testid="stSidebar"] { background: var(--meja-tua); color: #fff; }
-[data-testid="stSidebar"] :is(a, a *, button, button *) { color: #fff; }
-[data-testid="stSidebarNavLink"] { min-height: 46px; font-size: 1.05rem; }
-[data-testid="stSidebarNavLink"][aria-current="page"] { background: rgb(255 255 255 / 0.14); }
-
-/* Tablet dan HP: pengaturan pindah ke atas hasilnya. */
+/* Tablet dan HP: kotak yang bersebelahan menjadi bertumpuk, kesimpulannya lebih dulu. */
 @media (max-width: 1000px) {
-  .st-key-tata > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { flex-direction: column; gap: 2rem; }
-  .st-key-tata > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: 100%; min-width: 0; flex: none; }
+  [class*="st-key-tata"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { flex-direction: column; }
+  [class*="st-key-tata"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: 100%; min-width: 0; flex: none; }
+  [class*="st-key-tata"] [data-testid="stColumn"]:has(.putusan) { order: -1; }
+  .kepala { grid-template-columns: minmax(0, 1fr); padding-top: 4.6rem; }
+  .petak { --lebar: clamp(30px, 6.4vw, 46px); }
+  .petak.kiri { display: none; }
+  .petak.kanan { justify-self: center; padding: 0 calc(var(--lebar) / 2) 0 0; }
+  .petak.kanan div:first-child { display: none; }
 }
 @media (max-width: 760px) {
-  .kepala { grid-template-columns: minmax(0, 1fr); }
-  .petak { --lebar: 10.4%; padding-right: 5%; }
-  .petak div { margin-bottom: -2.6%; }
-  .petak div:nth-child(even) { transform: translateX(5.2%); }
-  .petak div:last-child { display: none; }
-  .petak i::before { height: auto; aspect-ratio: 0.93; }
+  .st-key-rak { bottom: 8px; width: calc(100vw - 16px); gap: 4px; padding: 6px 6px 9px; border-radius: 17px; }
+  .st-key-rak > * { flex: 1 1 auto; }
+  .st-key-rak a { padding: 0 0.2rem; border-radius: 10px; }
+  .st-key-rak a :is(p, span) { font-size: clamp(0.66rem, 3.05vw, 0.95rem); letter-spacing: -0.02em; }
 }
 @media (max-width: 640px) {
-  .kepala { min-height: 0; padding-bottom: 1.4rem; }
+  .kepala { min-height: 0; border-radius: 22px; }
   .kepala p { font-size: 1.02rem; }
-  .tabel :is(th, td) { padding: 0.55rem 0.5rem; font-size: 0.9rem; }
+  [class*="st-key-kotak_"] { border-radius: 18px; }
+  [class*="st-key-kotak_"] { padding: 0.95rem 0.8rem; }
+  .tabel :is(th, td) { padding: 0.55rem 0.4rem; font-size: 0.86rem; }
+  .tabel td:has(small):not(.angka) { min-width: 6.5rem; }
   .tabel .tambahan { display: none; }
-  .kaki { margin-top: 1.5rem; }
+  .kaki { margin-top: 1rem; }
+}
+/* HP yang dimiringkan: rak dibuat pipih supaya isinya tetap lega. */
+@media (max-height: 520px) {
+  .st-key-rak a { min-height: 34px; }
+  .st-key-rak { bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kepala :is(h1, p), .petak i, .putusan, [data-testid="stVerticalBlock"] > * { animation: none !important; }
+  .kepala :is(h1, p), .petak i, .st-key-rak a, .putusan, [data-testid="stVerticalBlock"] > * { animation: none !important; }
 }
