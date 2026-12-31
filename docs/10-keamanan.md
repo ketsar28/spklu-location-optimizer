@@ -24,6 +24,12 @@ Aplikasi ini tidak punya akun, kata sandi, atau basis data, dan tidak menyimpan 
 - VPS tidak menyimpan kunci apa pun. BigQuery hanya aktif bila rahasianya diisi, dan sebaiknya tidak diisi di aplikasi yang terbuka untuk umum karena setiap klik memakai kuota.
 - Berikan akun layanan BigQuery hak baca saja, untuk satu dataset.
 
+## Celah yang dikecualikan
+
+| Celah | Paket | Mengapa tidak berpengaruh |
+|---|---|---|
+| CVE-2026-137940 | Pillow 13.0.0, ikut terpasang bersama Streamlit | Hanya mengenai aplikasi yang menghitung gambar TIFF kiriman pengunjung. Aplikasi ini tidak menerima gambar. Belum ada versi perbaikan per 31 Desember 2026 |
+
 ## Kebiasaan yang perlu dijaga
 
 - Bila pekerjaan **Celah pada paket** gagal, naikkan versi paket yang disebut lalu rilis versi baru.
