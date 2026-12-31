@@ -1,0 +1,26 @@
+# Dipakai di VPS. Image sudah jadi dari GitHub, jadi server tidak perlu membuatnya.
+# Batas CPU dan memori menjaga supaya aplikasi lain di server yang sama tidak terganggu.
+name: spklu-optimizer
+services:
+  web:
+    image: ghcr.io/ketsar28/spklu-optimizer:${SPKLU_TAG:?isi SPKLU_TAG di .env, misalnya 2.1.0}
+    ports:
+      - "127.0.0.1:3300:8501" # hanya bisa dibuka lewat nginx
+    environment:
+      HOME: /tmp
+      OMP_NUM_THREADS: "1"
+      STREAMLIT_BROWSER_SERVER_ADDRESS: spklu.ketsarali.my.id # hanya situs ini yang boleh tersambung
+      STREAMLIT_SERVER_FILE_WATCHER_TYPE: none
+    cpus: 1
+    cpu_shares: 256
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 128
+    restart: unless-stopped
+    read_only: true
+    tmpfs: /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "3" }
