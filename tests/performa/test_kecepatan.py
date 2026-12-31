@@ -105,7 +105,9 @@ def test_api_dengan_20_pengguna_bersamaan(api, name, method, path, body, total, 
 
 
 def test_ukuran_unduhan_beranda():
-    """Berkas yang diunduh pengunjung pertama untuk adegan 3D, sebelum dikompres."""
-    size = sum((ROOT / "static" / name).stat().st_size for name in ("beranda.bin", "beranda.json"))
+    """Berkas yang diunduh pengunjung pertama untuk papan dan tantangan, sebelum dikompres."""
+    size = sum(
+        (ROOT / "static" / name).stat().st_size for name in ("beranda.json", "tantangan.json")
+    )
     print(f"\ndata Beranda: {size / 1000:.0f} KB")
-    assert size < 400_000
+    assert size < 200_000

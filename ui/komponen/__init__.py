@@ -11,11 +11,11 @@ def read(name: str) -> str:
     return (FOLDER / name).read_text(encoding="utf-8")
 
 
-def component(name: str, *, html: str | None = None, extra_css: str = ""):
-    """Mendaftarkan komponen dari berkas senama. `dasar.js` selalu disertakan."""
+def component(name: str, *, html: str | None = None, extra_css: str = "", parts: tuple = ()):
+    """Mendaftarkan komponen dari berkas senama, beserta `dasar.js` dan berkas di `parts`."""
     return st.components.v2.component(
         name,
         html=html or read(f"{name}.html"),
         css=extra_css + "\n" + read(f"{name}.css"),
-        js=read("dasar.js") + "\n" + read(f"{name}.js"),
+        js="\n".join(read(f"{part}.js") for part in ("dasar", *parts, name)),
     )

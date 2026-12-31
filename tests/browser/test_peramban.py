@@ -3,6 +3,7 @@
 Jalankan dengan: pytest -m browser
 """
 
+import json
 import socket
 import subprocess
 import sys
@@ -103,13 +104,15 @@ def test_tidak_ada_yang_melebar_keluar_layar(chrome, url, size):
 
 def test_beranda_menggambar_dan_membuka_halaman(page, url):
     page.goto(url)
-    canvas = page.locator(".panggung canvas")
+    canvas = page.locator(".meja canvas")
     expect(canvas).to_be_visible()
     expect(page.locator(".beranda.tanpa-3d")).to_have_count(0)
-    expect(page.locator(".tahun span")).to_contain_text("stasiun umum")
-    page.locator(".papan input").fill("1")
-    expect(page.locator(".papan output")).to_have_text("1")
-    page.locator(".tombol .utama").click()
+    expect(page.locator(".arti")).to_contain_text("stasiun umum")
+    page.locator("[data-mode=kekurangan]").click()
+    expect(page.locator(".arti")).to_contain_text("colokan")
+    page.locator(".banding input").fill("1")
+    expect(page.locator(".banding output")).to_have_text("1")
+    page.locator(".pembuka .utama").click()
     expect(page.locator(".kepala h1")).to_have_text("Rencana lokasi")
     assert page.url.split("?")[0].endswith("/rencana")
 
@@ -121,6 +124,40 @@ def test_beranda_tanpa_gerak(chrome, url):
     tab.wait_for_timeout(1500)
     expect(tab.locator(".tahun b")).to_have_text("2025")
     tab.context.close()
+
+
+def test_tantangan_lima_lokasi(page, url):
+    """Jawaban terbaik yang dimainkan sendiri harus bernilai 100%, dan bidak bisa diambil lagi."""
+    game = json.loads((ROOT / "static" / "tantangan.json").read_text(encoding="utf-8"))
+    city = game["kota"][1]
+    page.goto(url)
+    page.get_by_role("button", name=city["nama"]).click()
+    board = page.locator(".tantangan canvas")
+    board.scroll_into_view_if_needed()
+    page.wait_for_timeout(800)
+    wide, tall = (size + 2 * game["sisi"] for size in game["ukuran"])
+    for order, index in enumerate(city["jawaban"], start=1):
+        x, y = city["wilayah"][index][:2]
+        box = board.bounding_box()
+        scale = box["width"] / wide
+        board.click(position={"x": (x + wide / 2) * scale, "y": (tall / 2 - y) * scale})
+        expect(page.locator(".sisa .terpakai")).to_have_count(order)
+    page.mouse.move(2, 300)
+    expect(page.locator(".kabar")).to_contain_text("Sempurna")
+    page.locator(".batal").click()
+    expect(page.locator(".sisa .terpakai")).to_have_count(4)
+    page.locator(".ulang").click()
+    expect(page.locator(".nilai")).to_have_text("0")
+
+
+def test_tantangan_dengan_papan_ketik(page, url):
+    page.goto(url)
+    board = page.locator(".tantangan canvas")
+    expect(page.locator(".kota button")).to_have_count(4)
+    board.focus()
+    board.press("ArrowRight")
+    board.press("Enter")
+    expect(page.locator(".sisa .terpakai")).to_have_count(1)
 
 
 def test_peta_rencana_bisa_diputar(page, url):

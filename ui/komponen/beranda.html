@@ -1,51 +1,63 @@
 <div class="beranda">
-  <section class="cerita" aria-label="Cara aplikasi ini bekerja">
-    <div class="panggung">
-      <canvas aria-hidden="true"></canvas>
-      <p class="tahun" aria-hidden="true"><b>2010</b><span></span></p>
-    </div>
-    <div class="bab pembuka">
+  <svg width="0" height="0" aria-hidden="true"><defs><path id="petak" d="M0-14L14.4-7V7L0 14L-14.4 7V-7z"/></defs></svg>
+  <section class="meja">
+    <canvas aria-hidden="true"></canvas>
+    <p class="papan-nama" hidden></p>
+    <div class="pembuka">
       <h1>Di mana SPKLU berikutnya sebaiknya dibangun?</h1>
-      <p>Aplikasi ini mencari wilayah Amerika Serikat yang masih kekurangan tempat mengisi daya, lalu memilih lokasi baru yang menjangkau paling banyak.</p>
+      <p>Peta ini tersusun dari 1.154 petak. Sentuh, putar, dan taruh bidak Anda untuk melihat daerah mana yang masih kekurangan tempat mengisi daya.</p>
       <div class="tombol">
         <a href="rencana" data-buka="rencana" class="utama">Susun rencana lokasi</a>
-        <a href="cek" data-buka="cek">Cek satu wilayah</a>
+        <a href="#tantangan" data-gulir=".tantangan">Coba tantangannya</a>
       </div>
     </div>
-    <div class="bab"><div class="muncul">
-      <h2>Stasiun menumpuk di tempat yang sama</h2>
-      <p>Separuh dari <b data-isi="stasiun"></b> stasiun umum berdiri di <b data-isi="separuh"></b> kode pos saja. Wilayah lain dengan ciri serupa sering tertinggal.</p>
-    </div></div>
-    <div class="bab"><div class="muncul">
-      <h2>Yang dicari adalah kekurangannya</h2>
-      <p>Penduduk, pekerja, usaha, dan mobil listrik di <b data-isi="wilayah"></b> kode pos dipakai untuk memperkirakan jumlah colokan yang wajar. Selisihnya dengan yang sudah ada menjadi menara oranye.</p>
-    </div></div>
-    <div class="bab"><div class="muncul">
-      <h2>Lokasi dipilih bersama, bukan satu per satu</h2>
-      <p>Dua lokasi berdekatan melayani orang yang sama. Karena itu semuanya dihitung sekaligus. Dengan 50 lokasi, <b data-isi="terjangkau"></b> dari seluruh kekurangan bisa dijangkau.</p>
-    </div></div>
+    <div class="kendali">
+      <div class="pilihan" role="group" aria-label="Yang ditampilkan di papan">
+        <button type="button" data-mode="stasiun" aria-pressed="true">Stasiun</button>
+        <button type="button" data-mode="kekurangan" aria-pressed="false">Kekurangan</button>
+        <button type="button" data-mode="terbaik" aria-pressed="false">50 lokasi terbaik</button>
+      </div>
+      <p class="arti" aria-live="polite"></p>
+      <label class="tahun"><span>Tahun <b>2010</b></span><input type="range" min="0" max="15" step="1" value="0" aria-label="Tahun"></label>
+    </div>
+  </section>
+
+  <section class="tantangan">
+    <div class="aturan muncul">
+      <h2>Lima bidak, satu kota</h2>
+      <p>Makin oranye petaknya, makin banyak colokan yang kurang. Satu bidak menjangkau 10 km. Bisakah susunan Anda menyamai hitungan aplikasi?</p>
+      <div class="kota" role="group" aria-label="Kota"></div>
+      <div class="skor">
+        <div><span class="nilai">0</span> colokan terjangkau</div>
+        <div class="sisa" aria-hidden="true"></div>
+        <div class="meter"><i></i></div>
+      </div>
+      <p class="kabar" role="status"></p>
+      <div class="tombol">
+        <button type="button" class="utama jawaban" disabled>Jawaban terbaik</button>
+        <button type="button" class="batal" disabled>Ambil satu</button>
+        <button type="button" class="ulang" disabled>Ulangi</button>
+      </div>
+    </div>
+    <canvas tabindex="0" role="application" aria-label="Papan tantangan. Pindahkan pilihan dengan tombol panah, lalu tekan Enter untuk menaruh atau mengambil bidak."></canvas>
   </section>
 
   <section class="banding">
     <div class="kata muncul">
-      <h2>Bandingkan dengan memilih tempat paling ramai</h2>
-      <p>Geser jumlah lokasinya. Memilih kode pos dengan stasiun terbanyak terdengar aman, tetapi kebutuhannya di sana sudah terpenuhi.</p>
-    </div>
-    <div class="papan">
+      <h2>Tempat paling ramai bukan jawabannya</h2>
+      <p>Setiap petak mewakili 1% dari seluruh kekurangan di Amerika Serikat. Geser jumlah lokasinya dan lihat berapa petak yang terjangkau.</p>
       <label>Jumlah lokasi baru <output>50</output><input type="range" min="1" max="200" value="50"></label>
-      <div class="jalur" data-cara="kurva"><span>Rencana aplikasi ini</span><i></i><b></b></div>
-      <div class="jalur" data-cara="ramai"><span>Tempat paling ramai</span><i></i><b></b></div>
-      <p class="catatan">Bagian kekurangan colokan di seluruh Amerika Serikat yang terjangkau dalam radius 10 km.</p>
     </div>
+    <div class="adu"><figure data-cara="kurva"><figcaption><span>Rencana aplikasi ini</span><b></b></figcaption><div class="sarang" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></figure><figure data-cara="ramai"><figcaption><span>Tempat paling ramai</span><b></b></figcaption><div class="sarang" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></figure></div>
   </section>
 
   <section class="tujuan">
-    <h2>Mulai dari pertanyaan Anda</h2>
-    <nav class="rambu">
-      <a href="rencana" data-buka="rencana"><b>Rencana lokasi</b><span>Di mana harus membangun, dan mana yang lebih dulu?</span></a>
-      <a href="cek" data-buka="cek"><b>Cek wilayah</b><span>Apakah satu kode pos masih kekurangan, dan mengapa?</span></a>
-      <a href="biaya" data-buka="biaya"><b>Biaya</b><span>Kapan modalnya kembali, dan seberapa ramai harus dipakai?</span></a>
-      <a href="stasiun" data-buka="stasiun"><b>Stasiun yang ada</b><span>Siapa sudah membangun di mana, dan sejak kapan?</span></a>
+    <h2 class="muncul">Pilih langkah berikutnya</h2>
+    <nav class="tangan muncul">
+      <a href="rencana" data-buka="rencana" class="kartu rencana"><svg viewBox="0 0 200 124" aria-hidden="true"><g transform="translate(55.8 41.1)"><use href="#petak" class="redup" style="--n:0"/></g><g transform="translate(85.3 41.1)"><use href="#petak" class="" style="--n:1"/></g><g transform="translate(114.7 41.1)"><use href="#petak" class="" style="--n:2"/></g><g transform="translate(144.2 41.1)"><use href="#petak" class="kurang" style="--n:3"/></g><g transform="translate(41.1 62.0)"><use href="#petak" class="" style="--n:4"/></g><g transform="translate(70.6 62.0)"><use href="#petak" class="kurang" style="--n:5"/></g><g transform="translate(100.0 62.0)"><use href="#petak" class="" style="--n:6"/></g><g transform="translate(129.4 62.0)"><use href="#petak" class="redup" style="--n:7"/></g><g transform="translate(158.9 62.0)"><use href="#petak" class="" style="--n:8"/></g><g transform="translate(55.8 82.9)"><use href="#petak" class="" style="--n:9"/></g><g transform="translate(85.3 82.9)"><use href="#petak" class="" style="--n:10"/></g><g transform="translate(114.7 82.9)"><use href="#petak" class="kurang" style="--n:11"/></g><g transform="translate(144.2 82.9)"><use href="#petak" class="" style="--n:12"/></g><g class="bidak" style="--n:0" transform="translate(70.6 60)"><g><ellipse rx="9" ry="3.6"/><path d="M-8-1Q-2-6-2.6-19H2.6Q2-6 8-1z"/><circle cy="-23" r="6.4"/></g></g><g class="bidak" style="--n:1" transform="translate(144 39)"><g><ellipse rx="9" ry="3.6"/><path d="M-8-1Q-2-6-2.6-19H2.6Q2-6 8-1z"/><circle cy="-23" r="6.4"/></g></g><g class="bidak" style="--n:2" transform="translate(114.7 81)"><g><ellipse rx="9" ry="3.6"/><path d="M-8-1Q-2-6-2.6-19H2.6Q2-6 8-1z"/><circle cy="-23" r="6.4"/></g></g></svg><b>Rencana lokasi</b><span>Di mana harus membangun, dan mana yang lebih dulu?</span></a>
+      <a href="cek" data-buka="cek" class="kartu cek"><svg viewBox="0 0 200 124" aria-hidden="true"><g transform="translate(55.8 41.1)"><use href="#petak" class="ada" style="--n:0"/></g><g transform="translate(85.3 41.1)"><use href="#petak" class="" style="--n:1"/></g><g transform="translate(114.7 41.1)"><use href="#petak" class="redup" style="--n:2"/></g><g transform="translate(144.2 41.1)"><use href="#petak" class="" style="--n:3"/></g><g transform="translate(41.1 62.0)"><use href="#petak" class="" style="--n:4"/></g><g transform="translate(70.6 62.0)"><use href="#petak" class="redup" style="--n:5"/></g><g transform="translate(100.0 62.0)"><use href="#petak" class="kurang pilih" style="--n:6"/></g><g transform="translate(129.4 62.0)"><use href="#petak" class="" style="--n:7"/></g><g transform="translate(158.9 62.0)"><use href="#petak" class="" style="--n:8"/></g><g transform="translate(55.8 82.9)"><use href="#petak" class="" style="--n:9"/></g><g transform="translate(85.3 82.9)"><use href="#petak" class="" style="--n:10"/></g><g transform="translate(114.7 82.9)"><use href="#petak" class="" style="--n:11"/></g><g transform="translate(144.2 82.9)"><use href="#petak" class="ada" style="--n:12"/></g><circle class="cincin" cx="100" cy="62" r="34"/></svg><b>Cek wilayah</b><span>Apakah satu kode pos masih kekurangan, dan mengapa?</span></a>
+      <a href="biaya" data-buka="biaya" class="kartu biaya"><svg viewBox="0 0 200 124" aria-hidden="true"><rect class="koin" x="40" y="100" width="26" height="7.5" rx="3.7" style="--n:0"/><rect class="koin" x="40" y="91" width="26" height="7.5" rx="3.7" style="--n:1"/><rect class="koin" x="72" y="100" width="26" height="7.5" rx="3.7" style="--n:2"/><rect class="koin" x="72" y="91" width="26" height="7.5" rx="3.7" style="--n:3"/><rect class="koin" x="72" y="82" width="26" height="7.5" rx="3.7" style="--n:4"/><rect class="koin" x="104" y="100" width="26" height="7.5" rx="3.7" style="--n:4"/><rect class="koin" x="104" y="91" width="26" height="7.5" rx="3.7" style="--n:5"/><rect class="koin" x="104" y="82" width="26" height="7.5" rx="3.7" style="--n:6"/><rect class="koin" x="104" y="73" width="26" height="7.5" rx="3.7" style="--n:7"/><rect class="koin" x="104" y="64" width="26" height="7.5" rx="3.7" style="--n:8"/><rect class="koin" x="136" y="100" width="26" height="7.5" rx="3.7" style="--n:6"/><rect class="koin" x="136" y="91" width="26" height="7.5" rx="3.7" style="--n:7"/><rect class="koin" x="136" y="82" width="26" height="7.5" rx="3.7" style="--n:8"/><rect class="koin" x="136" y="73" width="26" height="7.5" rx="3.7" style="--n:9"/><rect class="koin" x="136" y="64" width="26" height="7.5" rx="3.7" style="--n:10"/><rect class="koin" x="136" y="55" width="26" height="7.5" rx="3.7" style="--n:11"/><rect class="koin" x="136" y="46" width="26" height="7.5" rx="3.7" style="--n:12"/><rect class="koin" x="136" y="37" width="26" height="7.5" rx="3.7" style="--n:13"/><path class="garis" d="M36 92L68 82L100 62L148 24"/></svg><b>Biaya</b><span>Kapan modalnya kembali, dan seramai apa harus dipakai?</span></a>
+      <a href="stasiun" data-buka="stasiun" class="kartu stasiun"><svg viewBox="0 0 200 124" aria-hidden="true"><g transform="translate(55.8 41.1)"><use href="#petak" class="tumbuh" style="--n:0"/></g><g transform="translate(85.3 41.1)"><use href="#petak" class="tumbuh" style="--n:1"/></g><g transform="translate(114.7 41.1)"><use href="#petak" class="tumbuh" style="--n:2"/></g><g transform="translate(144.2 41.1)"><use href="#petak" class="tumbuh" style="--n:3"/></g><g transform="translate(41.1 62.0)"><use href="#petak" class="tumbuh" style="--n:4"/></g><g transform="translate(70.6 62.0)"><use href="#petak" class="tumbuh" style="--n:5"/></g><g transform="translate(100.0 62.0)"><use href="#petak" class="tumbuh" style="--n:6"/></g><g transform="translate(129.4 62.0)"><use href="#petak" class="tumbuh" style="--n:7"/></g><g transform="translate(158.9 62.0)"><use href="#petak" class="tumbuh" style="--n:8"/></g><g transform="translate(55.8 82.9)"><use href="#petak" class="tumbuh" style="--n:9"/></g><g transform="translate(85.3 82.9)"><use href="#petak" class="tumbuh" style="--n:10"/></g><g transform="translate(114.7 82.9)"><use href="#petak" class="tumbuh" style="--n:11"/></g><g transform="translate(144.2 82.9)"><use href="#petak" class="tumbuh" style="--n:12"/></g></svg><b>Stasiun yang ada</b><span>Siapa sudah membangun di mana, dan sejak kapan?</span></a>
     </nav>
   </section>
 </div>
