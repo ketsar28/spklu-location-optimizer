@@ -1,0 +1,51 @@
+<div class="beranda">
+  <section class="cerita" aria-label="Cara aplikasi ini bekerja">
+    <div class="panggung">
+      <canvas aria-hidden="true"></canvas>
+      <p class="tahun" aria-hidden="true"><b>2010</b><span></span></p>
+    </div>
+    <div class="bab pembuka">
+      <h1>Di mana SPKLU berikutnya sebaiknya dibangun?</h1>
+      <p>Aplikasi ini mencari wilayah Amerika Serikat yang masih kekurangan tempat mengisi daya, lalu memilih lokasi baru yang menjangkau paling banyak.</p>
+      <div class="tombol">
+        <a href="rencana" data-buka="rencana" class="utama">Susun rencana lokasi</a>
+        <a href="cek" data-buka="cek">Cek satu wilayah</a>
+      </div>
+    </div>
+    <div class="bab"><div class="muncul">
+      <h2>Stasiun menumpuk di tempat yang sama</h2>
+      <p>Separuh dari <b data-isi="stasiun"></b> stasiun umum berdiri di <b data-isi="separuh"></b> kode pos saja. Wilayah lain dengan ciri serupa sering tertinggal.</p>
+    </div></div>
+    <div class="bab"><div class="muncul">
+      <h2>Yang dicari adalah kekurangannya</h2>
+      <p>Penduduk, pekerja, usaha, dan mobil listrik di <b data-isi="wilayah"></b> kode pos dipakai untuk memperkirakan jumlah colokan yang wajar. Selisihnya dengan yang sudah ada menjadi menara oranye.</p>
+    </div></div>
+    <div class="bab"><div class="muncul">
+      <h2>Lokasi dipilih bersama, bukan satu per satu</h2>
+      <p>Dua lokasi berdekatan melayani orang yang sama. Karena itu semuanya dihitung sekaligus. Dengan 50 lokasi, <b data-isi="terjangkau"></b> dari seluruh kekurangan bisa dijangkau.</p>
+    </div></div>
+  </section>
+
+  <section class="banding">
+    <div class="kata muncul">
+      <h2>Bandingkan dengan memilih tempat paling ramai</h2>
+      <p>Geser jumlah lokasinya. Memilih kode pos dengan stasiun terbanyak terdengar aman, tetapi kebutuhannya di sana sudah terpenuhi.</p>
+    </div>
+    <div class="papan">
+      <label>Jumlah lokasi baru <output>50</output><input type="range" min="1" max="200" value="50"></label>
+      <div class="jalur" data-cara="kurva"><span>Rencana aplikasi ini</span><i></i><b></b></div>
+      <div class="jalur" data-cara="ramai"><span>Tempat paling ramai</span><i></i><b></b></div>
+      <p class="catatan">Bagian kekurangan colokan di seluruh Amerika Serikat yang terjangkau dalam radius 10 km.</p>
+    </div>
+  </section>
+
+  <section class="tujuan">
+    <h2>Mulai dari pertanyaan Anda</h2>
+    <nav class="rambu">
+      <a href="rencana" data-buka="rencana"><b>Rencana lokasi</b><span>Di mana harus membangun, dan mana yang lebih dulu?</span></a>
+      <a href="cek" data-buka="cek"><b>Cek wilayah</b><span>Apakah satu kode pos masih kekurangan, dan mengapa?</span></a>
+      <a href="biaya" data-buka="biaya"><b>Biaya</b><span>Kapan modalnya kembali, dan seberapa ramai harus dipakai?</span></a>
+      <a href="stasiun" data-buka="stasiun"><b>Stasiun yang ada</b><span>Siapa sudah membangun di mana, dan sejak kapan?</span></a>
+    </nav>
+  </section>
+</div>

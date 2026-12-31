@@ -1,0 +1,37 @@
+.peta { position: relative; border: 1px solid var(--st-border-color); border-radius: 14px; overflow: hidden; background: var(--st-secondary-background-color); color: var(--st-text-color); font-family: var(--st-font); }
+.kanvas { height: clamp(330px, 62vh, 600px); }
+.kendali { display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(13.5em, auto); align-items: center; gap: 0.9rem; padding: 0.7rem 0.9rem; border-top: 1px solid var(--st-border-color); background: var(--st-background-color); }
+.kendali[hidden] { display: none; }
+.kendali button { min-width: 5rem; min-height: 40px; border: 0; border-radius: 8px; background: #0b57c4; color: #fff; font: 700 0.95rem var(--st-font); cursor: pointer; }
+.kendali button:hover { background: #1a6be0; }
+.kendali input { width: 100%; min-width: 0; height: 32px; margin: 0; accent-color: #0b57c4; cursor: grab; }
+.kendali output { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.peta :is(button, input):focus-visible { outline: 3px solid var(--st-link-color); outline-offset: 2px; }
+
+/* Lokasi terpilih berbentuk rambu bernomor. Dari jauh hanya berupa titik. */
+.lokasi { padding: 0; border: 0; background: none; cursor: pointer; }
+.lokasi span { display: grid; place-items: center; min-width: 27px; height: 27px; padding: 0 5px; border: 2px solid #fff; border-radius: 7px; background: #0b57c4; box-shadow: 0 0 0 1.5px #0b57c4, 0 3px 8px rgb(0 0 0 / 0.35); color: #fff; font: 750 0.84rem/1 var(--st-font); transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), translate 0.35s, opacity 0.25s; }
+.lokasi.belum { pointer-events: none; }
+.lokasi.belum span { opacity: 0; scale: 0.3; translate: 0 -34px; }
+.jauh .lokasi span { min-width: 15px; width: 15px; height: 15px; padding: 0; border-radius: 5px; font-size: 0; }
+.lokasi:hover { z-index: 5; }
+.lokasi:hover span { background: #1a6be0; }
+
+.stasiun { width: 13px; height: 13px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #0b57c4; box-shadow: 0 1px 4px rgb(0 0 0 / 0.4); cursor: pointer; }
+.stasiun.cepat { width: 17px; height: 17px; border-radius: 5px; }
+.pusat { padding: 0.35rem 0.6rem; border: 2px solid #fff; border-radius: 8px; background: #10151e; color: #fff; font: 750 0.95rem/1 var(--st-font); pointer-events: none; }
+.zona { display: grid; place-items: center; width: 30px; height: 30px; border: 3px solid var(--warna); border-radius: 50%; background: #fff; color: #10151e; font: 800 0.95rem/1 var(--st-font); pointer-events: none; }
+.pesan { display: grid; place-items: center; height: 100%; padding: 2rem; text-align: center; }
+
+.maplibregl-popup-content { padding: 0.7rem 0.85rem; border-radius: 10px; background: var(--st-background-color); color: var(--st-text-color); font: 400 0.9rem/1.45 var(--st-font); }
+.maplibregl-popup-content :is(b, span) { display: block; }
+.maplibregl-popup-content b { font-weight: 700; }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--st-background-color); }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--st-background-color); }
+
+@media (max-width: 640px) {
+  .kanvas { height: min(58vh, 400px); }
+  .kendali { grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 0.8rem; }
+  .kendali output { grid-column: 1 / -1; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .lokasi span { transition: none; } }

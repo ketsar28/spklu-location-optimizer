@@ -1,0 +1,96 @@
+.beranda {
+  --aspal: #0a0f1a; --biru: #0b57c4; --langit: #8fbaff; --oranye: #ff8a3d;
+  background: var(--aspal);
+  color: #fff;
+  font-family: var(--st-font);
+  line-height: 1.55;
+}
+.beranda :is(h1, h2, p) { margin: 0; }
+.beranda h2 { font-size: clamp(1.7rem, 1.2rem + 2vw, 2.9rem); font-weight: 780; letter-spacing: -0.028em; line-height: 1.08; text-wrap: balance; }
+.beranda p { color: #cfd7e6; font-size: 1.1rem; text-wrap: pretty; }
+.beranda p b { color: #fff; font-weight: 750; }
+.beranda a { color: inherit; text-decoration: none; }
+.beranda :is(a, input):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Cerita: peta diam di belakang, tulisannya bergulir di depannya. */
+.cerita { position: relative; }
+.panggung { position: sticky; top: 0; height: var(--layar, 100vh); overflow: hidden; }
+.panggung canvas { display: block; width: 100%; height: 100%; }
+.bab { position: relative; display: flex; align-items: center; height: var(--layar, 100vh); padding: 0 clamp(1.1rem, 5vw, 5rem); pointer-events: none; }
+.bab > * { pointer-events: auto; }
+.pembuka { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1.3rem; margin-top: calc(-1 * var(--layar, 100vh)); }
+.pembuka h1 { max-width: 8em; font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5.4rem); font-weight: 820; letter-spacing: -0.038em; line-height: 0.98; text-wrap: balance; }
+.pembuka p { max-width: 25em; }
+.pembuka > * { animation: naik 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.pembuka > :nth-child(2) { animation-delay: 0.08s; }
+.pembuka > :nth-child(3) { animation-delay: 0.16s; }
+@keyframes naik { from { opacity: 0; transform: translateY(24px); } }
+.bab:not(.pembuka) > div { display: grid; gap: 1rem; max-width: 25rem; }
+.tombol { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.tombol a { padding: 0.8rem 1.35rem; border: 2px solid rgb(255 255 255 / 0.55); border-radius: 10px; font-weight: 700; transition: background 0.18s, border-color 0.18s, transform 0.18s; }
+.tombol a:hover { border-color: #fff; background: rgb(255 255 255 / 0.1); }
+.tombol .utama { border-color: #fff; background: var(--biru); }
+.tombol .utama:hover { background: #1a6be0; }
+.tombol a:active { transform: scale(0.97); }
+
+.tahun { position: absolute; right: clamp(1.1rem, 5vw, 5rem); bottom: 1.8rem; display: flex; align-items: baseline; gap: 0.8rem; font-variant-numeric: tabular-nums; transition: opacity 0.4s; }
+.tahun b { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 3rem); font-weight: 820; letter-spacing: -0.03em; }
+.tahun.hilang { opacity: 0; }
+
+.muncul { opacity: 1; }
+.siap .muncul { opacity: 0; transform: translateY(26px); transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.siap .muncul.terlihat { opacity: 1; transform: none; }
+
+/* Perbandingan yang bisa digeser */
+.banding { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(1.5rem, 5vw, 5rem); padding: clamp(3rem, 8vw, 7rem) clamp(1.1rem, 5vw, 5rem); background: #121a29; }
+.kata { display: grid; gap: 1rem; }
+.papan { display: grid; gap: 1.4rem; }
+.papan label { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.4rem; font-weight: 650; }
+.papan output { font-size: 2.2rem; font-weight: 820; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.papan input { grid-column: 1 / -1; width: 100%; height: 32px; margin: 0; accent-color: var(--oranye); cursor: grab; }
+.jalur { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; }
+.jalur b { grid-row: 1; grid-column: 2; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.jalur i { grid-column: 1 / -1; height: 26px; border-radius: 5px; background: linear-gradient(var(--warna), var(--warna)) 0 / var(--isi, 0%) 100% no-repeat #202b40; transition: background-size 0.25s ease-out; }
+.jalur[data-cara="kurva"] { --warna: var(--oranye); }
+.jalur[data-cara="ramai"] { --warna: #7c8aa5; }
+.papan .catatan { font-size: 0.94rem; color: #aab5c9; }
+
+/* Papan petunjuk jalan */
+.tujuan { display: grid; gap: 1.8rem; padding: clamp(3rem, 8vw, 7rem) clamp(1.1rem, 5vw, 5rem); }
+.rambu { display: grid; border: 3px solid #fff; border-radius: 20px; outline: 7px solid var(--biru); background: var(--biru); }
+.rambu a { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center; gap: 0.3rem 2rem; padding: clamp(1rem, 2.2vw, 1.7rem) clamp(1.1rem, 3vw, 2.4rem); transition: background 0.18s, padding 0.25s; }
+.rambu a + a { border-top: 2px solid rgb(255 255 255 / 0.32); }
+.rambu a:first-child { border-radius: 16px 16px 0 0; }
+.rambu a:last-child { border-radius: 0 0 16px 16px; }
+.rambu a:hover { background: #1a6be0; padding-left: clamp(1.5rem, 4vw, 3.2rem); }
+.rambu b { font-size: clamp(1.35rem, 1rem + 1.5vw, 2.3rem); font-weight: 780; letter-spacing: -0.02em; line-height: 1.1; }
+.rambu span { color: #e3edff; }
+
+/* Tanpa WebGL, ceritanya menjadi teks biasa. */
+.tanpa-3d .panggung { display: none; }
+.tanpa-3d .bab { height: auto; margin: 0; padding-block: 3rem; }
+
+@media (max-width: 860px) {
+  .bab:not(.pembuka) { align-items: flex-end; padding-bottom: 7vh; }
+  .bab:not(.pembuka) > div { max-width: 34rem; padding: 1.2rem 1.3rem; border-radius: 14px; background: rgb(10 15 26 / 0.86); }
+  .pembuka { justify-content: flex-start; padding-top: calc(60px + clamp(0.8rem, 4vh, 3rem)); }
+  .banding { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .rambu a { grid-template-columns: 1fr; }
+  .tombol { width: 100%; }
+  .tombol a { flex: 1 1 100%; text-align: center; }
+  .beranda p { font-size: 1.03rem; }
+}
+/* HP yang dimiringkan */
+@media (max-height: 520px) {
+  .pembuka { gap: 0.8rem; justify-content: center; padding-top: 50px; }
+  .pembuka h1 { font-size: 2rem; max-width: 15em; }
+  .pembuka p { font-size: 0.98rem; max-width: 26em; }
+  .tombol a { flex: none; padding-block: 0.55rem; }
+  .bab:not(.pembuka) { align-items: center; padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pembuka > * { animation: none; }
+  .siap .muncul { opacity: 1; transform: none; transition: none; }
+}

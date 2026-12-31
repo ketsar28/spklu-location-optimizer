@@ -1,0 +1,8 @@
+.angka { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1.1rem 1.8rem; margin: 0; color: var(--st-text-color); font-family: var(--st-font); }
+.angka > div { padding-top: 0.75rem; border-top: 3px solid var(--st-border-color); }
+.angka > .utama { border-top-color: #0b57c4; }
+.angka > .kurang { border-top-color: #d9590b; }
+.angka dt { font-size: 0.95rem; line-height: 1.35; opacity: 0.82; }
+.angka dd { margin: 0.15rem 0 0; font-size: clamp(1.65rem, 1.2rem + 1.3vw, 2.35rem); font-weight: 790; letter-spacing: -0.03em; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.angka small { display: block; margin-top: 0.25rem; font-size: 0.9rem; line-height: 1.4; opacity: 0.78; }
+@media (max-width: 480px) { .angka { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.1rem; } .angka > .utama { grid-column: 1 / -1; } }

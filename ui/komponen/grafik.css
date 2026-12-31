@@ -1,0 +1,38 @@
+.grafik { position: relative; margin: 0; color: var(--st-text-color); font-family: var(--st-font); font-variant-numeric: tabular-nums; }
+.legenda { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; margin-bottom: 0.5rem; font-size: 0.92rem; }
+.legenda:empty { display: none; }
+.legenda span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda i { width: 18px; height: 4px; border-radius: 2px; background: var(--warna); }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: currentColor; font: 0.82rem var(--st-font); opacity: 0.78; }
+.kisi { stroke: currentColor; opacity: 0.13; }
+.nol { stroke: currentColor; opacity: 0.55; }
+.garis { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.masuk .garis { animation: gambar 1.1s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.batang { transform-box: fill-box; transform-origin: 50% 100%; }
+.batang.turun { transform-origin: 50% 0; }
+.masuk .batang { animation: tumbuh 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.sorot { stroke: currentColor; stroke-dasharray: 3 4; opacity: 0.6; }
+.tanda { stroke: var(--st-background-color); stroke-width: 2; }
+.redup { opacity: 0.45; }
+@keyframes gambar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tumbuh { from { transform: scaleY(0); } }
+@keyframes melebar { from { transform: scaleX(0); } }
+.tip { position: absolute; z-index: 3; top: 0; left: 0; max-width: 240px; padding: 0.5rem 0.7rem; border: 1px solid var(--st-border-color); border-radius: 8px; background: var(--st-background-color); box-shadow: 0 4px 14px rgb(0 0 0 / 0.16); font-size: 0.88rem; line-height: 1.45; pointer-events: none; }
+.tip[hidden] { display: none; }
+.tip b { display: block; }
+
+/* Batang mendatar */
+.baris { display: grid; grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr) minmax(3.6rem, auto); align-items: center; gap: 0.35rem 0.9rem; padding: 0.38rem 0; font-size: 0.95rem; }
+.baris > span { line-height: 1.3; }
+.baris > b { text-align: right; font-weight: 700; }
+.lajur { position: relative; height: 16px; }
+.lajur i { position: absolute; inset-block: 0; left: var(--awal); width: var(--lebar); min-width: 3px; border-radius: 0 4px 4px 0; background: var(--warna); transform-origin: 0 50%; }
+.lajur i.kiri { border-radius: 4px 0 0 4px; transform-origin: 100% 50%; }
+.masuk .lajur i { animation: melebar 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.lajur.dua::after { content: ""; position: absolute; inset: -6px auto -6px 50%; border-left: 1.5px solid currentColor; opacity: 0.5; }
+@media (max-width: 480px) {
+  .baris { grid-template-columns: minmax(0, 1fr) auto; }
+  .baris .lajur { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .masuk :is(.garis, .batang, .lajur i) { animation: none; } }
