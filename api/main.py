@@ -35,7 +35,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="SPKLU Optimizer API",
-    version="2.3.1",
+    version="2.3.2",
     description="Kebutuhan, pemilihan lokasi, dan hitungan biaya SPKLU di Amerika Serikat.",
     lifespan=lifespan,
 )
