@@ -57,6 +57,8 @@ sudo docker stats --no-stream
 
 Berkas utama `spklu_app.py`, Python 3.11 atau lebih baru. Versi Python hanya bisa dipilih saat aplikasi dibuat, di **Advanced settings**. Bila bermasalah, kembalikan dengan `git revert <commit>` lalu push.
 
+Streamlit Cloud mengambil berkas baru tanpa memulai ulang server. `ui/muat_ulang.py` membuang modul lama dari memori saat berkas di `ui/` atau `spklu/` berubah, supaya halaman baru tidak memanggil kode lama.
+
 ## Memperbarui data
 
 1. Daftar kunci gratis di https://developer.nlr.gov/signup/.

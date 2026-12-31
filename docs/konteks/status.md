@@ -6,12 +6,12 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://spklu.ketsarali.my.id, versi 2.2.0 |
+| Aplikasi | https://spklu.ketsarali.my.id, versi 2.2.1 |
 | Cadangan | https://spklu-location-optimizer.streamlit.app, mengikuti `main` |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Data | Stasiun per 18 September 2025 |
-| Tes | 146 tes utama, 21 tes browser, dan 8 tes performa |
+| Tes | 149 tes utama, 21 tes browser, dan 8 tes performa |
 
 ## Versi 2.2
 
@@ -19,6 +19,7 @@ Diperbarui 31 Desember 2026.
 - **Papan 3D** dengan 1.154 petak yang bisa diputar, disentuh, dan dibalik.
 - **Tantangan lima lokasi** di empat kota, dinilai terhadap jawaban terbaik yang terbukti.
 - Kepala halaman, tombol, kesimpulan, dan halaman pengenalan memakai gaya yang sama.
+- **2.2.1:** alamat cadangan tidak lagi galat setelah push. Modul lama dibuang otomatis.
 
 ## Versi 2.1
 
