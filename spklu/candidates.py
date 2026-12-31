@@ -12,9 +12,10 @@ NAME = ("nama", "name", "lokasi", "location", "alamat", "address", "id", "zip")
 LAT = ("latitude", "lat", "lintang", "y")
 LON = ("longitude", "lon", "lng", "long", "bujur", "x")
 EXAMPLE = """nama,latitude,longitude
-Parkir Union Station,34.0561,-118.2365
-Mal Santa Monica,34.0137,-118.4951
-Kampus Long Beach,33.7838,-118.1141
+Presidio San Francisco,37.7989,-122.4662
+Balai Kota Oakland,37.8053,-122.2726
+Stasiun Ontario,34.0633,-117.6509
+Pusat Kota Fresno,36.7378,-119.7871
 """
 
 

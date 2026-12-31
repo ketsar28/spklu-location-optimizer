@@ -5,7 +5,7 @@ from spklu.errors import SpkluError
 
 
 def test_contoh_bisa_dibaca():
-    assert len(read_candidates(EXAMPLE)) == 3
+    assert len(read_candidates(EXAMPLE)) == 4
 
 
 def test_tempelan_excel_dengan_koma_desimal():
