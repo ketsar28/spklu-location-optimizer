@@ -32,7 +32,7 @@
 .st-key-rak a { display: flex; align-items: center; justify-content: center; gap: 0; width: 100%; min-height: 44px; margin: 0; padding: 0 1.15rem; border-radius: 12px; background: #f1f7f1; box-shadow: 0 4px 0 #b9cfc2; transition: transform 0.28s var(--lenting), background 0.2s, box-shadow 0.2s; }
 .st-key-rak a :is(p, span, div) { margin: 0; padding: 0; color: var(--tinta); font-size: 1rem; font-weight: 700; white-space: nowrap; }
 .st-key-rak a span { flex: none; }
-.st-key-rak a:hover { background: #fff; transform: translateY(-7px); box-shadow: 0 8px 0 #b9cfc2; }
+@media (hover: hover) { .st-key-rak a:hover { background: #fff; transform: translateY(-7px); box-shadow: 0 8px 0 #b9cfc2; } }
 .st-key-rak a:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9cfc2; }
 .st-key-rak a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @keyframes angkat { from { transform: translateY(2px) rotateX(180deg); background: #f1f7f1; } }
@@ -61,8 +61,10 @@
 .petak div { display: flex; margin-bottom: calc(var(--lebar) * -0.23); }
 .petak div:nth-child(even) { transform: translateX(50%); transform: translateX(calc(var(--lebar) / 2)); }
 .petak i { width: var(--lebar); padding: 0 2px; animation: turun 0.75s calc(var(--n) * 38ms) both; }
-.petak i::before { content: ""; display: block; height: calc(var(--lebar) * 1.08); background: linear-gradient(var(--warna) 88%, color-mix(in srgb, var(--warna) 72%, #06281d) 0); clip-path: polygon(50% 0, 100% 25%, 100% 77%, 50% 100%, 0 77%, 0 25%); transition: transform 0.6s var(--lenting); }
-.petak i:hover::before { transform: translateY(-7px) rotateY(180deg); transition-duration: 0.12s; }
+.petak i::before { content: ""; display: block; height: calc(var(--lebar) * 1.08); background: linear-gradient(var(--warna) 88%, color-mix(in srgb, var(--warna) 72%, #06281d) 0); clip-path: polygon(50% 0, 100% 25%, 100% 77%, 50% 100%, 0 77%, 0 25%); transition: translate 0.6s var(--lenting), rotate 0.6s var(--lenting); animation: gilir 8s calc(2.4s + var(--n) * 90ms) infinite; }
+/* Petaknya berbalik bergantian dengan sendirinya, dan langsung berbalik saat didekati atau disentuh. */
+.petak i:is(:hover, :active)::before { translate: 0 -7px; rotate: y 180deg; transition-duration: 0.12s; }
+@keyframes gilir { 0%, 100% { transform: none; } 4% { transform: translateY(-9px) rotateY(180deg); } 9% { transform: rotateY(360deg); } 9.01% { transform: none; } }
 .petak .p { --warna: #f4f9f2; }
 .petak .b { --warna: #2b7bf0; }
 .petak .o { --warna: #ff741a; }
@@ -71,6 +73,7 @@
 .petak .t { visibility: hidden; }
 @keyframes turun { from { opacity: 0; transform: translateY(-150px) rotate(14deg); } 62% { opacity: 1; transform: translateY(5px); } 80% { transform: translateY(-4px); } }
 @keyframes naik { from { opacity: 0; transform: translateY(20px); } }
+@keyframes pergi { to { translate: 0 -90px; visibility: hidden; } }
 
 /* Isi halaman masuk berurutan saat pertama dibuka. */
 [data-testid="stMainBlockContainer"]:not(:has(.st-key-beranda)) [data-testid="stVerticalBlock"] > :is([data-testid="stElementContainer"], [data-testid="stLayoutWrapper"]) { animation: naik 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
@@ -78,6 +81,19 @@
 [data-testid="stVerticalBlock"] > :nth-child(4) { animation-delay: 0.14s !important; }
 [data-testid="stVerticalBlock"] > :nth-child(5) { animation-delay: 0.2s !important; }
 [data-testid="stVerticalBlock"] > :nth-child(n + 6) { animation-delay: 0.26s !important; }
+
+/* Kotak yang masih di bawah layar dibagikan seperti kartu, mengikuti guliran. Peramban lama
+   memakai gerakan masuk biasa di atas. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-testid="stMainBlockContainer"] { overflow-x: clip; }
+    [class*="st-key-kotak_"] { animation: bagikan linear both; animation-timeline: view(); animation-range: entry 0% entry 230px; }
+    [data-testid="stHtml"]:has(> .putusan) { perspective: 900px; }
+    .putusan { animation: balik 0.7s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards, buka linear both !important; animation-timeline: auto, view() !important; animation-range: normal, entry 20% entry 260px !important; }
+  }
+}
+@keyframes bagikan { from { translate: 0 90px; rotate: 3deg; scale: 0.9; } }
+@keyframes buka { from { rotate: x -82deg; } }
 
 /* Setiap bagian halaman berdiri di kotaknya sendiri. */
 [class*="st-key-kotak_"] { padding: clamp(1rem, 1.6vw, 1.5rem); border-radius: 22px; background: var(--kartu); }
@@ -123,11 +139,18 @@
   [class*="st-key-tata"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { flex-direction: column; }
   [class*="st-key-tata"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: 100%; min-width: 0; flex: none; }
   [class*="st-key-tata"] [data-testid="stColumn"]:has(.putusan) { order: -1; }
-  .kepala { grid-template-columns: minmax(0, 1fr); padding-top: 4.6rem; }
-  .petak { --lebar: clamp(30px, 6.4vw, 46px); }
-  .petak.kiri { display: none; }
-  .petak.kanan { justify-self: center; padding: 0 calc(var(--lebar) / 2) 0 0; }
-  .petak.kanan div:first-child { display: none; }
+  /* Petak kiri dan kanan disambung menjadi satu deret di bawah judul. */
+  .kepala { grid-template-columns: 1fr 1fr; gap: 1rem 0; padding-top: 4.6rem; }
+  .kepala > div:not(.petak) { grid-column: 1 / -1; }
+  .petak { --lebar: clamp(30px, 8.6vw, 46px); grid-row: 2; }
+  .petak.kiri { padding-right: 0; }
+  .petak div:first-child { display: none; }
+  /* Tombol titik tiga ikut naik saat digulir, supaya tidak menutupi isi. */
+  :root { timeline-scope: --gulir; }
+  [data-testid="stMain"] { scroll-timeline: --gulir y; }
+  @supports (animation-timeline: --gulir) {
+    [data-testid="stHeader"] { animation: pergi linear both; animation-timeline: --gulir; animation-range: 20px 110px; }
+  }
 }
 @media (max-width: 760px) {
   .st-key-rak { bottom: 8px; width: calc(100vw - 16px); gap: 4px; padding: 6px 6px 9px; border-radius: 17px; }
@@ -140,6 +163,9 @@
   .kepala p { font-size: 1.02rem; }
   [class*="st-key-kotak_"] { border-radius: 18px; }
   [class*="st-key-kotak_"] { padding: 0.95rem 0.8rem; }
+  [class*="st-key-kotak_"] [data-testid="stHorizontalBlock"] { gap: 1rem; }
+  /* Tabel tarif: tulisannya boleh dua baris, supaya semua kolom muat tanpa digeser. */
+  .st-key-kotak_beda td.angka { white-space: normal; }
   .tabel :is(th, td) { padding: 0.55rem 0.4rem; font-size: 0.86rem; }
   .tabel td:has(small):not(.angka) { min-width: 6.5rem; }
   .tabel .tambahan { display: none; }
@@ -151,5 +177,5 @@
   .st-key-rak { bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kepala :is(h1, p), .petak i, .st-key-rak a, .putusan, [data-testid="stVerticalBlock"] > * { animation: none !important; }
+  .kepala :is(h1, p), .petak i, .petak i::before, .st-key-rak a, .putusan, [data-testid="stVerticalBlock"] > * { animation: none !important; }
 }
