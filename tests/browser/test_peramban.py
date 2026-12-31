@@ -288,6 +288,98 @@ def test_rak_menu_membuka_halaman(chrome, url, size):
     tab.context.close()
 
 
+@pytest.fixture
+def phone(chrome):
+    """HP dengan layar sentuh."""
+    tab = new_page(chrome, 390, 844, has_touch=True, is_mobile=True)
+    yield tab
+    tab.context.close()
+    assert not tab.errors
+
+
+def swipe(tab, start, end, steps=8):
+    """Satu jari menyentuh `start`, bergeser ke `end`, lalu dilepas."""
+    finger = tab.context.new_cdp_session(tab)
+
+    def send_touch(kind, points):
+        spots = [{"x": x, "y": y} for x, y in points]
+        finger.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": spots})
+
+    send_touch("touchStart", [start])
+    for step in range(1, steps + 1):
+        part = step / steps
+        send_touch("touchMove", [[a + (b - a) * part for a, b in zip(start, end, strict=True)]])
+        tab.wait_for_timeout(16)
+    send_touch("touchEnd", [])
+
+
+def middle(locator):
+    box = locator.bounding_box()
+    return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+
+def test_hp_bidak_diseret_ke_papan(phone, url):
+    phone.goto(url)
+    board, tray = phone.locator(".tantangan canvas"), phone.locator(".sisa")
+    expect(phone.locator(".sisa i")).to_have_count(5)
+    tray.scroll_into_view_if_needed()
+    board.evaluate("node => node.scrollIntoView({ block: 'center' })")
+    phone.wait_for_timeout(900)
+    before = phone.get_by_test_id("stMain").evaluate("node => node.scrollTop")
+    swipe(phone, middle(tray), middle(board))
+    expect(phone.locator(".sisa .terpakai")).to_have_count(1)
+    expect(phone.locator(".dibawa")).to_be_hidden()
+    assert phone.get_by_test_id("stMain").evaluate("node => node.scrollTop") == before
+    x, y = middle(board)
+    swipe(phone, (x - 90, y - 60), (x + 60, y - 60))  # digeser di atas papan, lalu dilepas
+    expect(phone.locator(".sisa .terpakai")).to_have_count(2)
+    phone.wait_for_timeout(200)
+    phone.touchscreen.tap(x - 60, y + 60)
+    expect(phone.locator(".sisa .terpakai")).to_have_count(3)
+
+
+def test_hp_papan_tidak_menahan_guliran(phone, url):
+    phone.goto(url)
+    canvas = phone.locator(".meja canvas")
+    expect(phone.locator(".arti")).to_contain_text("stasiun umum")
+    phone.wait_for_timeout(1000)
+    x, y = middle(canvas)
+    scrolled = "node => node.scrollTop"
+    swipe(phone, (x - 80, y), (x + 80, y))
+    assert phone.get_by_test_id("stMain").evaluate(scrolled) == 0
+    swipe(phone, (x, y + 60), (x, y - 160))
+    phone.wait_for_timeout(300)
+    assert phone.get_by_test_id("stMain").evaluate(scrolled) > 80
+
+
+def test_hp_kartu_bergerak_tanpa_kursor(phone, url):
+    phone.goto(url)
+    expect(phone.locator(".arti")).to_contain_text("stasiun umum")
+    phone.locator(".kartu").nth(1).evaluate("node => node.scrollIntoView({ block: 'center' })")
+    expect(phone.locator(".kartu.giliran")).to_have_count(1)
+    first = phone.locator(".kartu.giliran").get_attribute("data-buka")
+    expect(phone.locator(f".kartu.giliran:not([data-buka={first}])")).to_have_count(1)
+
+
+def test_hp_gerakan_menunggu_sampai_terlihat(phone, url):
+    phone.goto(f"{url}/biaya")
+    ready(phone, "biaya")
+    chart = phone.locator(".grafik").first
+    expect(chart).to_have_class("grafik tunggu")
+    chart.scroll_into_view_if_needed()
+    chart.evaluate("node => node.scrollIntoView({ block: 'center' })")
+    expect(chart).to_have_class("grafik masuk")
+
+
+def test_hp_hasil_datang_ke_layar_setelah_dihitung(phone, url):
+    phone.goto(f"{url}/rencana?wilayah=NV&lokasi=6&radius=10&tujuan=kekurangan&naik=0")
+    ready(phone, "rencana")
+    phone.get_by_text("Penduduk tanpa pengisian cepat").click()
+    phone.get_by_role("button", name="Hitung rencana").click()
+    expect(phone.locator(".putusan b")).to_contain_text("penduduk yang dituju")
+    expect(phone.locator(".putusan")).to_be_in_viewport(ratio=0.9)
+
+
 def test_judul_tabel_penuh_sampai_jalur_penggulir(page, url):
     """Warna judul juga dipasang di bingkai luar, jadi jalur penggulirnya tidak tampak terpotong."""
     page.goto(f"{url}/rencana?wilayah=NV&lokasi=9&radius=10&tujuan=kekurangan&naik=0")
