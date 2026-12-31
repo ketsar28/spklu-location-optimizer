@@ -158,7 +158,7 @@ function drawScene(scene, canvas, state, now) {
       upright ? shot.far * clamp(1.3 / (width / height), 1, 2.1) : shot.far * clamp(1.55 / (width / height), 1, 1.4),
       zoom,
     ],
-    uShift: upright ? [0, mix(-0.38, 0.28, story)] : [mix(0.37, 0.35, story), mix(-0.06, 0, story)],
+    uShift: upright ? [0, mix(-0.38, 0.28, story)] : [mix(0.42, 0.35, story), mix(-0.06, 0, story)],
     uAspect: width / height,
   };
   scene.borders(gl.LINES, { ...camera, uLight: 0.62 });
