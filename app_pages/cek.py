@@ -12,6 +12,7 @@ from ui.tata_letak import angka, chart, numbers, page_header, persen, polos, tab
 page_header(
     "Cek wilayah",
     "Ketik kode pos atau klik peta untuk melihat apakah stasiunnya sudah cukup, dan alasannya.",
+    ("tpppmpppt", "ppmomppbp", "tpbpmpppp"),
 )
 state = st.session_state
 START = "60601"

@@ -10,6 +10,7 @@ page_header(
     "Biaya",
     "Isi biaya dan tarifnya untuk melihat kapan modal satu lokasi kembali, "
     "dan seberapa ramai harus dipakai.",
+    ("tkpppppkt", "pkkppkkpp", "tkkkpkkkp"),
 )
 base = Assumptions()
 

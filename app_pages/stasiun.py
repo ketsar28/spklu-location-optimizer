@@ -12,6 +12,7 @@ from ui.tata_letak import angka, chart, numbers, page_header, persen, polos, tab
 page_header(
     "Stasiun yang ada",
     "Lihat siapa sudah membangun di mana, dan seberapa cepat bertambah sejak 2010.",
+    ("tbpbbppbt", "bbpbbbpbb", "tpbbpbbbp"),
 )
 KIND_NAMES = {"semua": "Semua", "cepat": "Pengisian cepat", "biasa": "Pengisian biasa"}
 

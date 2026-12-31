@@ -41,8 +41,22 @@ def load_style() -> None:
     st.html(STYLE)
 
 
-def page_header(title: str, lead: str) -> None:
-    st.html(f'<header class="kepala"><h1>{escape(title)}</h1><p>{escape(lead)}</p></header>')
+def page_header(title: str, lead: str, tiles: tuple[str, str, str]) -> None:
+    """Judul halaman dengan tiga baris petak hias.
+
+    Satu huruf satu petak: p putih, b biru, o oranye, m oranye muda, k kuning, t tanpa petak.
+    """
+    order = iter(range(99))
+    rows = "".join(
+        "<div>"
+        + "".join(f'<i class="{tone}" style="--n:{next(order)}"></i>' for tone in row)
+        + "</div>"
+        for row in tiles
+    )
+    st.html(
+        f'<header class="kepala"><div><h1>{escape(title)}</h1><p>{escape(lead)}</p></div>'
+        f'<div class="petak" aria-hidden="true">{rows}</div></header>'
+    )
 
 
 def footer() -> None:

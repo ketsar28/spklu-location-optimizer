@@ -7,6 +7,7 @@ from ui.tata_letak import REPO, angka, chart, numbers, page_header, persen
 page_header(
     "Cara kerja",
     "Dari mana angkanya, seberapa bisa dipercaya, dan apa yang belum diperhitungkan.",
+    ("tppbppopt", "pbpppopmp", "tpppkpppb"),
 )
 report = model().report
 facts = about()

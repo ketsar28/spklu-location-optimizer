@@ -16,6 +16,7 @@ page_header(
     "Rencana lokasi",
     "Pilih wilayah dan jumlah lokasinya. Aplikasi menentukan di mana sebaiknya dibangun, "
     "dan mana yang didahulukan.",
+    ("tpmoppbpt", "pomobmpop", "tbpmopkpp"),
 )
 
 GOAL_KEYS = list(GOALS)
