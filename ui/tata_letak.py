@@ -1,6 +1,7 @@
 """Bagian yang dipakai semua halaman: gaya, kepala, kaki, tabel, angka, dan grafik."""
 
 import re
+import time
 from html import escape
 from pathlib import Path
 
@@ -98,9 +99,12 @@ def verdict(title: str, detail: str, short: bool) -> None:
     st.html(f'<p class="{kind}"><b>{escape(title)}</b><span>{escape(detail)}</span></p>')
 
 
-def numbers(items: list[dict], key: str) -> None:
-    """Deretan angka. Tiap isi: label, value atau text, note, tone, before, after, digits."""
-    _NUMBERS(key=key, data={"items": items})
+def numbers(items: list[dict], key: str, reveal: bool = False) -> None:
+    """Deretan angka. Tiap isi: label, value atau text, note, tone, before, after, digits.
+
+    Dengan `reveal`, layar digulir ke kesimpulan bila letaknya masih di bawah.
+    """
+    _NUMBERS(key=key, data={"items": items, "tuju": time.time() if reveal else None})
 
 
 def chart(data: dict, key: str) -> None:

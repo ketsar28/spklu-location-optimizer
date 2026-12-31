@@ -225,6 +225,7 @@ with side:
                 },
             ],
             key="angka_rencana",
+            reveal=pressed,
         )
 
 with st.container(key="tata_dua"):
