@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from scipy.cluster.vq import kmeans2
 
-from .data import stations
+from .data import about, stations
 from .errors import SpkluError
 
 FIRST_YEAR = 2010
@@ -35,12 +35,21 @@ def pick(
     return points[keep]
 
 
+def open_year(points: pd.DataFrame) -> pd.Series:
+    """Tahun buka. Yang lebih lama atau tidak tercatat masuk tahun pertama.
+
+    Beberapa stasiun ditulis dengan tanggal buka yang belum tiba, jadi dibatasi tahun datanya.
+    """
+    year = points["opened"].dt.year.fillna(FIRST_YEAR).astype(int)
+    return year.clip(FIRST_YEAR, int(about()["diambil"][:4]))
+
+
 def growth(points: pd.DataFrame) -> pd.DataFrame:
     """Jumlah stasiun baru dan jumlah berjalan per tahun buka."""
-    year = points["opened"].dt.year.dropna().astype(int).clip(lower=FIRST_YEAR)
+    year = open_year(points)
     if year.empty:
         return pd.DataFrame({"year": [], "added": [], "total": []})
-    years = np.arange(FIRST_YEAR, year.max() + 1)
+    years = np.arange(FIRST_YEAR, int(about()["diambil"][:4]) + 1)
     added = year.value_counts().reindex(years, fill_value=0).to_numpy()
     return pd.DataFrame({"year": years, "added": added, "total": added.cumsum()})
 

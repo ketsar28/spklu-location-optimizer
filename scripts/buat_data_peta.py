@@ -20,7 +20,7 @@ import shapefile
 from spklu import planning
 from spklu.data import STATE_NAMES, about, areas, stations
 from spklu.geo import within
-from spklu.network import FIRST_YEAR
+from spklu.network import FIRST_YEAR, open_year
 from spklu.planning import Settings, make_plan
 
 ROOT = Path(__file__).parent.parent
@@ -99,7 +99,7 @@ def main() -> None:
 
     networks = points["network"].astype(str).value_counts().index[:MAX_NETWORKS].tolist()
     states = list(STATE_NAMES)
-    year = points["opened"].dt.year.fillna(FIRST_YEAR).clip(lower=FIRST_YEAR).astype(int)
+    year = open_year(points)
     small = np.column_stack(
         [
             year - FIRST_YEAR,
@@ -138,7 +138,13 @@ def main() -> None:
     np.concatenate([part.ravel() for part in parts]).tofile(STATIC / "beranda.bin")
 
     plan = make_plan(Settings(sites=SITES), time_limit=60)
-    long = make_plan(Settings(sites=CURVE), time_limit=60)
+    # Hasil terbaik dihitung untuk beberapa jumlah lokasi, sisanya ditarik garis lurus.
+    best = {0: 0.0, SITES: plan.reached / plan.total}
+    for sites in (1, 3, 10, 25, 100, CURVE):
+        found = make_plan(Settings(sites=sites), time_limit=15)
+        best[sites] = found.reached / found.total
+    counts = sorted(best)
+    curve = np.interp(np.arange(1, CURVE + 1), counts, [best[count] for count in counts])
     sites = plan.sites
     xy = flat(sites["latitude"], sites["longitude"], sites["state"])
 
@@ -170,16 +176,14 @@ def main() -> None:
             for (x, y), row in zip(xy, sites.itertuples(), strict=True)
         ],
         "terjangkau": round(plan.reached / plan.total, 4),
-        "kurva": long.sites["share"].round(4).tolist(),
+        "kurva": curve.round(4).tolist(),
         "ramai": old.round(4).tolist(),
         "jaringan": networks,
         "negara": states,
     }
     (STATIC / "beranda.json").write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
     print({key: saved[key] for key in ("bagian", "separuh", "stasiun", "kekurangan", "terjangkau")})
-    print(
-        "kurva", saved["kurva"][9::40], "ramai", saved["ramai"][9::40], "celah", plan.gap, long.gap
-    )
+    print("kurva", saved["kurva"][9::40], "ramai", saved["ramai"][9::40], "celah", plan.gap)
     print({f.name: f.stat().st_size for f in STATIC.glob("*.bin")})
 
 

@@ -21,7 +21,7 @@ def test_cepat_dan_biasa_membentuk_keseluruhan():
 def test_pertumbuhan_berjumlah_sama():
     points = stations()
     table = network.growth(points)
-    assert table["total"].iloc[-1] == points["opened"].notna().sum()
+    assert table["total"].iloc[-1] == len(points)
     assert np.array_equal(table["added"].cumsum(), table["total"])
 
 
