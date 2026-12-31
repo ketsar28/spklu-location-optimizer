@@ -1,0 +1,59 @@
+name: Rilis
+
+# Menandai versi, misalnya `git tag v2.1.0 && git push origin v2.1.0`, membuat image
+# ghcr.io/ketsar28/spklu-optimizer:2.1.0 yang tinggal diunduh server.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/spklu-optimizer
+  SITUS: spklu.ketsarali.my.id
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cocokkan nomor versi
+        run: |
+          VERSI="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$VERSI\"$" pyproject.toml || { echo "::error::version di pyproject.toml belum $VERSI"; exit 1; }
+          echo "SPKLU_TAG=$VERSI" >> "$GITHUB_ENV"
+      - name: Buat halaman pengenalan
+        run: python3 scripts/buat_situs.py
+      - name: Buat image
+        run: docker build --pull --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t "$IMAGE:$SPKLU_TAG" .
+      - name: Jalankan dengan pengaturan yang sama seperti di server
+        run: |
+          docker compose -f infra/compose.yaml up -d --wait --wait-timeout 120
+          sudo mkdir -p /var/www/spklu-optimizer
+          sudo docker compose -f infra/compose.yaml cp web:/app/situs/hasil/. /var/www/spklu-optimizer
+          docker run -d --name nginx --network host \
+            -v "$PWD/infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v /var/www/spklu-optimizer:/var/www/spklu-optimizer:ro nginx:1.24
+          sleep 3
+      - name: Halaman, kepala keamanan, dan pintu yang ditutup
+        run: |
+          buka() { curl -sS -o isi -D kepala -w '%{http_code}' -H "Host: $SITUS" "http://localhost$1"; }
+          harus() { test "$(buka "$1")" = "$2" || { echo "::error::$1 tidak menjawab $2"; cat kepala; exit 1; }; }
+          harus /rencana 200
+          grep -q "<title>Rencana lokasi SPKLU baru" isi
+          grep -q "canonical\" href=\"https://$SITUS/rencana\"" isi
+          grep -qi "^content-security-policy:" kepala
+          SKRIP="$(python3 -c "import re,hashlib,base64; print(base64.b64encode(hashlib.sha256(re.findall(r'<script>(.*?)</script>', open('isi', newline='').read(), re.S)[0].encode()).digest()).decode())")"
+          grep -qF "$SKRIP" kepala || echo "::warning::Skrip bawaan Streamlit berubah. Perbarui sha256 di infra/nginx.conf"
+          for alamat in / /info/ /info/en/ /sitemap.xml /robots.txt /_stcore/health /app/static/beranda.json; do harus "$alamat" 200; done
+          for alamat in /_stcore/upload_file/a/b /_stcore/agent/openapi.json /_stcore/metrics; do harus "$alamat" 404; done
+          docker stats --no-stream
+      - if: failure()
+        run: docker compose -f infra/compose.yaml logs --tail 30; docker logs nginx
+      - name: Masuk ke tempat penyimpanan image
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Simpan image
+        run: docker push --quiet "$IMAGE:$SPKLU_TAG"
