@@ -1,0 +1,33 @@
+# 09 · Teknologi
+
+## Paket
+
+| Paket | Kegunaan | Alasan |
+|---|---|---|
+| Streamlit | Aplikasi web | Sudah dipakai sejak awal dan gratis untuk dirilis |
+| NumPy, pandas, PyArrow | Mengolah data | Parquet kecil dan cepat dibaca |
+| SciPy | Jarak, zona, dan program bilangan bulat | HiGHS sudah termasuk, jadi tidak perlu solver terpisah |
+| FastAPI, Uvicorn | REST API | Pemeriksaan masukan dan dokumentasi otomatis |
+| google-cloud-bigquery | Ringkasan opsional | Baru dimuat saat dipakai |
+
+Hanya untuk pengembangan: pytest, Playwright, Ruff, scikit-learn (melatih dan membandingkan model), pyshp (membaca garis batas).
+
+## Di peramban
+
+| Bagian | Teknologi |
+|---|---|
+| Peta | MapLibre GL JS 5, disimpan di `static/` |
+| Titik di peta dan Beranda | WebGL langsung |
+| Grafik | SVG buatan sendiri di `ui/komponen/grafik.js` |
+| Huruf | Overpass, turunan huruf rambu jalan Amerika, lisensi OFL |
+
+## Layanan luar
+
+| Layanan | Dipakai untuk | Bila mati |
+|---|---|---|
+| CARTO dan OpenStreetMap | Gambar dasar peta | Peta polos, titik tetap tampil |
+| Streamlit Community Cloud | Menjalankan aplikasi | Pakai Docker |
+| GitHub Pages | Halaman pengenalan | Aplikasi tidak terpengaruh |
+| AFDC dan Census Bureau | Memperbarui data, hanya lewat skrip | Data lama tetap dipakai |
+
+Pengunjung tidak mengirim data ke layanan lain selain permintaan gambar peta.

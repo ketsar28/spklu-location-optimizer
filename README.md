@@ -1,106 +1,70 @@
-# ⚡ Optimasi Penempatan Lokasi SPKLU Menggunakan Machine Learning dan MILP
+# SPKLU Optimizer
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://spklu-location-optimizer.streamlit.app/)
-[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue)](https://huggingface.co/spaces/ketsar/spklu-location-optimizer)
+Aplikasi web untuk memilih lokasi stasiun pengisian kendaraan listrik umum (SPKLU) di Amerika Serikat. Aplikasi mencari wilayah yang masih kekurangan colokan, memilih lokasi baru yang menjangkau paling banyak, lalu menghitung kapan modalnya kembali.
 
-Seiring dengan transisi global menuju kendaraan listrik (EV), tantangan utama yang muncul adalah pembangunan infrastruktur pengisian daya yang efisien dan strategis. Investasi pada Stasiun Pengisian Kendaraan Listrik Umum (SPKLU) melibatkan modal yang sangat besar, dan penempatan yang tidak tepat dapat menyebabkan stasiun sepi pengguna (underutilized), return on investment (ROI) yang rendah, dan pada akhirnya memperlambat laju adopsi EV secara keseluruhan. Keputusan yang hanya berdasarkan intuisi atau ketersediaan lahan tidak lagi memadai untuk mengatasi masalah berskala besar ini.
+**Buka aplikasinya: https://spklu-location-optimizer.streamlit.app**
 
-Repositori ini menyajikan sebuah kerangka kerja analitis yang komprehensif untuk menjawab tantangan tersebut. Proyek ini mengimplementasikan pendekatan hibrida dua-tahap yang mengubah data mentah menjadi rekomendasi strategis yang dapat ditindaklanjuti. Tahap pertama melibatkan pengembangan model machine learning (Gradient Boosting) yang dilatih untuk memprediksi potensi permintaan di ribuan lokasi. Tahap kedua menggunakan hasil prediksi tersebut sebagai input untuk model Mixed-Integer Linear Programming (MILP) yang secara matematis menentukan alokasi optimal dari sejumlah stasiun baru untuk memaksimalkan cakupan layanan di seluruh jaringan.
+![Beranda dengan peta stasiun pengisian di Amerika Serikat](docs/gambar/beranda.webp)
 
-Tujuan utama proyek ini adalah untuk menyediakan sebuah proof-of-concept dan alat bantu keputusan yang kuat, mengubah proses penentuan lokasi dari spekulasi menjadi strategi berbasis data yang terukur dan efisien.
+## Yang bisa dilakukan
 
-###  Demo Aplikasi Langsung
+| Halaman | Kegunaan |
+|---|---|
+| **Rencana lokasi** | Memilih 1 sampai 200 lokasi sekaligus, per negara bagian atau seluruh negeri, lengkap dengan urutan pembangunannya. Bisa memakai daftar calon lokasi sendiri |
+| **Cek wilayah** | Klik peta atau ketik kode pos untuk melihat jumlah colokan yang wajar, yang sudah ada, dan alasannya |
+| **Biaya** | Menghitung modal, laba, lama balik modal, dan seberapa ramai stasiun harus dipakai |
+| **Stasiun** | Melihat 76.618 stasiun umum yang ada, memutar pertumbuhannya sejak 2010, dan membaginya menjadi zona |
+| **Cara kerja** | Asal angka, tingkat ketepatan, dan batasannya |
 
-* **Streamlit Cloud:** [https://spklu-location-optimizer.streamlit.app/](https://spklu-location-optimizer.streamlit.app/)
-* **Hugging Face Spaces:** [https://huggingface.co/spaces/ketsar/spklu-location-optimizer](https://huggingface.co/spaces/ketsar/spklu-location-optimizer)
+![Rencana 30 lokasi di California](docs/gambar/rencana.webp)
 
-### 🖥️ Tampilan Dashboard
+## Hasil singkat
 
-![Dashboard Preview](https://github.com/user-attachments/assets/8730af1e-ec2b-45fb-93b7-56e13c22f1bf)
----
+- Diperkirakan masih kurang sekitar 49.500 colokan umum di 33.643 kode pos.
+- Lima puluh lokasi pilihan aplikasi menjangkau **28,0%** dari kekurangan itu. Memilih kode pos dengan kekurangan terbesar satu per satu hanya menjangkau 18,1%, dan memilih kode pos paling ramai stasiun hanya 6,6%.
+- Hasil 50 lokasi itu terbukti yang terbaik untuk data dan jangkauan 10 km tersebut.
+- Model kebutuhan menjelaskan 73,8% perbedaan antarwilayah pada wilayah yang tidak pernah dilihatnya.
 
-### 📋 Ringkasan Proyek
+## Menjalankan di komputer sendiri
 
-Penempatan SPKLU yang tidak efisien merupakan masalah investasi berisiko tinggi yang dapat menghambat adopsi kendaraan listrik. Proyek ini mengatasi tantangan tersebut dengan menggabungkan kekuatan **prediksi machine learning** untuk memahami potensi permintaan dan **optimisasi matematis** untuk alokasi sumber daya yang terbatas. Hasil akhirnya adalah sebuah *dashboard* interaktif yang memvisualisasikan **50 lokasi paling optimal** untuk pembangunan SPKLU baru di Amerika Serikat, berdasarkan data historis.
+Butuh Python 3.11 atau lebih baru.
 
-### ✨ Fitur Utama
+```bash
+git clone https://github.com/ketsar28/spklu-location-optimizer.git
+cd spklu-location-optimizer
+python -m venv .venv
+.venv\Scripts\activate            # Windows. Di macOS dan Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run spklu_app.py        # http://localhost:8501
+```
 
-* **Peta Interaktif:** Visualisasi lokasi SPKLU yang direkomendasikan lengkap dengan lingkaran cakupan radius 10 km.
-* **Filter Dinamis:** Pengguna dapat memfilter rekomendasi berdasarkan Negara Bagian (State) dan jumlah lokasi teratas (Top N).
-* **Simulasi Permintaan:** Fitur *what-if analysis* untuk memprediksi potensi permintaan di lokasi hipotetis.
-* **Interpretasi Model:** Menampilkan faktor-faktor kunci (*feature importance* dan SHAP plot) yang paling mempengaruhi prediksi model.
+Dengan Docker, aplikasi web dan REST API menyala bersama:
 
----
+```bash
+docker compose up --build         # web di :8501, API di :8000/docs
+```
 
-### 🛠️ Metodologi
+Tidak perlu akun, database, atau kunci apa pun.
 
-Proyek ini menggunakan pendekatan dua-tahap yang sistematis:
+## Dokumentasi
 
-#### **Tahap 1: Prediksi Permintaan (Machine Learning)**
-1.  **Sumber Data:** Data historis diolah dari **[U.S. Department of Energy's Alternative Fuels Data Center (AFDC)](https://afdc.energy.gov/data_download)**.
-2.  **Feature Engineering:** Data mentah diagregasi ke tingkat ZIP Code dan fitur-fitur baru diciptakan untuk menangkap karakteristik area, seperti kepadatan charger dan momentum pertumbuhan.
-3.  **Pemilihan Model:** Setelah membandingkan 6 algoritma, **Gradient Boosting** terpilih sebagai yang paling akurat dengan **R-squared > 0.91**.
-4.  **Interpretasi:** SHAP (SHapley Additive exPlanations) digunakan untuk "membongkar" logika model dan memastikan model membuat keputusan yang masuk akal.
+| Dokumen | Isi |
+|---|---|
+| [01 · Fitur](docs/01-fitur.md) | Cara memakai setiap halaman |
+| [02 · Arsitektur](docs/02-arsitektur.md) | Susunan folder dan alur data |
+| [03 · Model kebutuhan](docs/03-model-kebutuhan.md) | Data, model, dan ketepatannya |
+| [04 · Pemilihan lokasi](docs/04-pemilihan-lokasi.md) | Cara menghitung kekurangan dan memilih lokasi |
+| [05 · Kelayakan](docs/05-kelayakan.md) | Rumus biaya dan asal angka bawaannya |
+| [06 · REST API](docs/06-api.md) | Alamat, contoh permintaan, dan jawabannya |
+| [07 · Pengujian](docs/07-pengujian.md) | Jenis tes, cara menjalankan, dan hasil ukur kecepatan |
+| [08 · Panduan operasional](docs/08-panduan-operasional.md) | Rilis, memperbarui data, dan mengatasi gangguan |
+| [09 · Teknologi](docs/09-teknologi.md) | Paket, layanan, dan alasan memakainya |
+| [Konteks proyek](docs/konteks/README.md) | Bahan untuk siapa pun yang akan melanjutkan proyek ini, termasuk rencana fitur |
 
-#### **Tahap 2: Optimisasi Alokasi (Mixed-Integer Linear Programming)**
-1.  **Metodologi:** Masalah ini diformulasikan sebagai *Mixed-Integer Linear Programming* (MILP) untuk memaksimalkan cakupan layanan.
-2.  **Tools:** Menggunakan *framework* **Pyomo** dan *solver* open-source **CBC**.
-3.  **Tujuan & Batasan:**
-    * **Tujuan:** Memaksimalkan total prediksi permintaan yang dapat dilayani.
-    * **Batasan:**
-        * Membangun maksimal **50 SPKLU baru**.
-        * Setiap SPKLU dianggap melayani area dalam **radius 10 km**.
-4.  **Strategi Komputasi:** Analisis dilakukan pada **sampel 1000 lokasi teratas** berdasarkan potensi permintaan untuk menjaga agar proses optimisasi berjalan cepat.
+## Data
 
----
+Stasiun dan mobil listrik dari [Alternative Fuels Data Center](https://afdc.energy.gov), per 18 September 2025. Penduduk, pekerja, dan usaha dari [Census Bureau](https://www.census.gov).
 
-### 💻 Tumpukan Teknologi (Tech Stack)
+## Pembuat
 
-* **Analisis & Pemodelan:** Python, Pandas, Scikit-learn, Geopy, Joblib
-* **Optimisasi:** Pyomo, CBC Solver
-* **Visualisasi & Dashboard:** Streamlit, Pydeck, Plotly Express
-* **Deployment:** GitHub, Streamlit Community Cloud, Hugging Face Spaces
-
----
-
-### 🚀 Cara Menjalankan Proyek Secara Lokal
-
-1.  **Clone repository ini:**
-    ```bash
-    git clone [https://github.com/ketsar28/spklu-location-optimizer.git](https://github.com/ketsar28/spklu-location-optimizer.git)
-    cd spklu-location-optimizer
-    ```
-
-2.  **(Opsional) Buat dan aktifkan virtual environment:**
-    ```bash
-    python -m venv venv
-    # Windows
-    .\venv\Scripts\activate
-    # macOS / Linux
-    source venv/bin/activate
-    ```
-
-3.  **Instal semua dependensi:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-4.  **Jalankan aplikasi Streamlit:**
-    ```bash
-    streamlit run spklu_app.py
-    ```
-
----
-
-### 📄 Sumber Data
-
-* Dataset utama yang digunakan dalam proyek ini adalah **Alternative Fueling Station Locator** yang disediakan oleh **[U.S. Department of Energy's Alternative Fuels Data Center (AFDC)](https://afdc.energy.gov/data_download)**.
-
----
-
-### 👤 Author
-
-* **Muhammad Ketsar Ali Abi Wahid**
-* **LinkedIn:** [linkedin.com/in/ketsarali](https://www.linkedin.com/in/ketsarali/)
-* **Instagram:** [@ketsar.aaw](https://www.instagram.com/ketsar.aaw/)
-* **GitHub:** [@ketsar28](https://github.com/ketsar28)
+Muhammad Ketsar Ali Abi Wahid · [LinkedIn](https://www.linkedin.com/in/ketsarali/) · [Instagram](https://www.instagram.com/ketsar.aaw/) · [GitHub](https://github.com/ketsar28)
