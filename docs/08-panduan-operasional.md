@@ -121,4 +121,4 @@ Supaya cepat ditemukan:
 | Aplikasi cadangan tertidur | Streamlit Cloud menidurkan aplikasi yang lama tidak dibuka. Tekan tombol bangunkan |
 | Peta polos tanpa jalan | Layanan peta dasar CARTO tidak terjangkau. Titik dan lokasi tetap tampil |
 | `model.json tidak cocok dengan kode` | Jalankan `python scripts/latih_model.py` |
-| Rencana besar terasa lama | Wajar untuk 200 lokasi di seluruh negeri. Pencariannya dibatasi sekitar 10 detik |
+| Rencana besar terasa lama | Wajar untuk 200 lokasi di seluruh negeri. Pencariannya berhenti setelah sekitar 10 detik, lalu halaman menulis jarak terjauh ke jawaban terbaik |

@@ -17,8 +17,9 @@ from scipy.sparse import csc_matrix, csr_matrix, eye, hstack, vstack
 
 # Di atas ini, membandingkan setiap pasang kandidat memakan memori lebih banyak dari manfaatnya.
 MAX_PAIRS = 4e7
-# Soal sebesar ini tidak selesai dalam hitungan detik. Jawaban sementara dan batasnya sudah cukup.
-MAX_CELLS = 300_000
+# HiGHS baru memeriksa batas waktu di sela langkahnya. Di atas ukuran ini ia berjalan puluhan detik
+# tanpa memperbaiki jawaban, jadi hasil pertukaran dan batas Lagrange yang dipakai.
+MAX_CELLS = 30_000
 
 
 @dataclass(frozen=True)
