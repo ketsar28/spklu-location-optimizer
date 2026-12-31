@@ -1,0 +1,100 @@
+/* Warna dan huruf dasar diatur di .streamlit/config.toml. Berkas ini hanya untuk
+   bagian yang tidak bisa dibuat dengan komponen bawaan. */
+
+:root { --aspal: #0a0f1a; --rambu: #0b57c4; --proyek: #ff8a3d; }
+
+[data-testid="stMainBlockContainer"] {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Tombol utama memakai biru rambu di kedua tema supaya tulisan putihnya terbaca. */
+[data-testid^="stBaseButton-primary"] { border-color: var(--rambu); background: var(--rambu); color: #fff; }
+[data-testid^="stBaseButton-primary"]:hover:not(:disabled) { border-color: #1a6be0; background: #1a6be0; color: #fff; }
+[data-testid^="stBaseButton-"] { transition: transform 0.15s ease, background 0.15s ease; }
+[data-testid^="stBaseButton-primary"]:active:not(:disabled) { transform: scale(0.98); }
+
+/* Menu gelap di semua halaman, menyatu dengan kepala halaman. */
+[data-testid="stHeader"] { background: var(--aspal); color: #fff; }
+[data-testid="stHeader"] :is(a, a *, button, button *) { color: #fff; }
+
+/* Kepala halaman: jalan aspal dengan marka yang berjalan.
+   Warnanya sampai ke tepi layar lewat border-image, tanpa menambah lebar halaman. */
+.kepala {
+  position: relative;
+  padding: 0.6rem 0 3.6rem;
+  margin-bottom: 1.2rem;
+  border-image: linear-gradient(var(--aspal), var(--aspal)) fill 0 / 0 / 80px 100vw 0;
+  color: #fff;
+}
+.kepala h1 { margin: 0; padding: 0; color: #fff; font-size: clamp(2.1rem, 1.4rem + 2.7vw, 3.7rem); font-weight: 820; letter-spacing: -0.036em; line-height: 1.02; text-wrap: balance; animation: naik 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.kepala p { margin: 0.8rem 0 0; max-width: 38em; color: #cfd7e6; font-size: 1.1rem; line-height: 1.5; text-wrap: pretty; animation: naik 0.7s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.kepala::after {
+  content: "";
+  position: absolute;
+  bottom: 1.35rem;
+  left: 50%;
+  width: 100vw;
+  height: 6px;
+  translate: -50%;
+  background: repeating-linear-gradient(90deg, #f3f6fb 0 54px, transparent 54px 108px);
+  clip-path: inset(0);
+  animation: jalan 2.6s linear infinite;
+}
+@keyframes jalan { to { background-position-x: -108px; } }
+@keyframes naik { from { opacity: 0; transform: translateY(20px); } }
+
+/* Beranda memakai seluruh lebar layar. */
+[data-testid="stMainBlockContainer"]:has(.st-key-beranda) { max-width: none; padding: 0; }
+[data-testid="stMainBlockContainer"]:has(.st-key-beranda) > [data-testid="stVerticalBlock"] { gap: 0; }
+[data-testid="stMainBlockContainer"]:has(.st-key-beranda) .kaki { margin: 0; padding: 1.5rem clamp(1.1rem, 5vw, 5rem); background: var(--aspal); color: #fff; }
+
+/* Tabel. Judul kolomnya tetap terlihat saat isinya digulir. */
+.tabel { max-height: 470px; overflow: auto; border: 1px solid rgb(127 140 165 / 0.35); border-radius: 12px; }
+.tabel table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.tabel :is(th, td) { padding: 0.62rem 0.85rem; border: 0; border-bottom: 1px solid rgb(127 140 165 / 0.22); text-align: left; vertical-align: top; }
+.tabel th { position: sticky; top: 0; z-index: 1; background: light-dark(#eff3f9, #1a2230); font-weight: 700; line-height: 1.25; vertical-align: bottom; }
+.tabel .angka { text-align: right; }
+.tabel td.angka { white-space: nowrap; }
+.tabel td:has(small):not(.angka) { min-width: 9.5rem; }
+.tabel td small { display: block; opacity: 0.78; font-size: 0.88rem; }
+.tabel tr:last-child td { border-bottom: 0; }
+
+/* Kesimpulan satu kalimat, berbentuk rambu. */
+.putusan { margin: 0; padding: 1.1rem 1.35rem; border: 3px solid #fff; border-radius: 14px; outline: 4px solid var(--rambu); background: var(--rambu); color: #fff; }
+.putusan.kurang { background: #b94a06; outline-color: #b94a06; }
+.putusan b { display: block; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 780; letter-spacing: -0.02em; line-height: 1.15; }
+.putusan span { display: block; margin-top: 0.35rem; line-height: 1.5; }
+.st-key-putusan { padding: 4px; }
+
+.kaki { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid rgb(127 140 165 / 0.35); font-size: 0.94rem; }
+.kaki a { color: inherit; }
+
+.st-key-menu_hp { display: none; }
+
+/* Di HP, tombol menu bawaan hanya berupa panah. Diganti tulisan supaya jelas. */
+[data-testid="stExpandSidebarButton"] { width: auto; min-height: 40px; padding: 0 0.9rem; border: 1px solid rgb(255 255 255 / 0.4); border-radius: 9px; }
+[data-testid="stExpandSidebarButton"] > * { display: none; }
+[data-testid="stExpandSidebarButton"]::after { content: "Menu"; font-size: 0.95rem; font-weight: 650; }
+[data-testid="stSidebar"] { background: var(--aspal); color: #fff; }
+[data-testid="stSidebar"] :is(a, a *, button, button *) { color: #fff; }
+[data-testid="stSidebarNavLink"] { min-height: 46px; font-size: 1.05rem; }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: rgb(255 255 255 / 0.14); }
+
+/* Tablet dan HP: pengaturan pindah ke atas hasilnya. */
+@media (max-width: 1000px) {
+  .st-key-tata > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { flex-direction: column; gap: 2rem; }
+  .st-key-tata > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: 100%; min-width: 0; flex: none; }
+}
+@media (max-width: 640px) {
+  .kepala { padding-bottom: 3rem; }
+  .kepala p { font-size: 1.02rem; }
+  .kepala::after { height: 5px; }
+  .tabel :is(th, td) { padding: 0.55rem 0.5rem; font-size: 0.9rem; }
+  .tabel .tambahan { display: none; }
+  .kaki { margin-top: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kepala :is(h1, p), .kepala::after { animation: none; }
+}

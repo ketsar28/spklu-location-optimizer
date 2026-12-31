@@ -1,0 +1,39 @@
+[server]
+enableStaticServing = true
+maxUploadSize = 5
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+font = "Overpass"
+headingFont = "Overpass"
+baseFontSize = 16
+baseRadius = "10px"
+buttonRadius = "10px"
+headingFontSizes = ["2.5rem", "1.65rem", "1.25rem", "1.05rem", "1rem", "0.9rem"]
+headingFontWeights = [800, 750, 700, 650, 650, 650]
+
+[[theme.fontFaces]]
+family = "Overpass"
+url = "app/static/overpass.woff2"
+weight = "100 900"
+
+[theme.light]
+primaryColor = "#0b57c4"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eff3f9"
+textColor = "#10151e"
+linkColor = "#0b57c4"
+borderColor = "#d5dce8"
+
+[theme.dark]
+primaryColor = "#4c8dff"
+backgroundColor = "#10151e"
+secondaryBackgroundColor = "#1a2230"
+textColor = "#e9eef7"
+linkColor = "#8fbaff"
+borderColor = "#303b4e"
