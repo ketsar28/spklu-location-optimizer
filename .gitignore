@@ -15,9 +15,7 @@ env/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
-# ============================================
-# 🔐 SECRETS - JANGAN PERNAH COMMIT KE GITHUB!
-# ============================================
+# Kunci dan kata sandi, jangan pernah ikut commit
 .streamlit/secrets.toml
 google-bigquery/
 
@@ -32,3 +30,10 @@ Thumbs.db
 
 # Unduhan mentah untuk scripts/ambil_data.py
 data-mentah/
+
+# Hasil pengujian
+.pytest_cache/
+.ruff_cache/
+
+# Hasil scripts/buat_situs.py
+situs/hasil/
