@@ -137,6 +137,7 @@ function createBoard(canvas, info, tell) {
   const state = {
     mode: "stasiun", year: calm.matches ? last : 0, playing: !calm.matches, turn: -0.16, aim: -0.16, sharp: 1.75,
     pawns: [], waves: [], pointer: null, camera: null, born: performance.now(), modeSince: performance.now(),
+    spin: 0, rest: performance.now() + 7500,
   };
 
   const look = (tile, mode) => {
@@ -177,10 +178,15 @@ function createBoard(canvas, info, tell) {
     return best;
   };
 
+  const ripple = (tile, born) => { state.waves = [...state.waves.slice(-3), { x: tile.x, y: tile.y, born }]; };
+  const busy = () => { state.rest = performance.now() + 6000; };
+  const picked = tiles.filter((tile) => tile.picked);
+
   const place = (tile) => {
     const now = performance.now();
+    busy();
     state.pawns = [...state.pawns.filter((pawn) => pawn.tile !== tile).slice(-11), { tile, born: now }];
-    state.waves = [...state.waves.slice(-3), { x: tile.x, y: tile.y, born: now + 260 }];
+    ripple(tile, now + 260);
   };
 
   const updateTile = (tile, now, gap) => {
@@ -222,14 +228,23 @@ function createBoard(canvas, info, tell) {
       canvas.height = Math.round(height * ratio);
     }
 
+    // Papan yang lama tidak disentuh beriak sendiri dari salah satu lokasi terbaik.
+    if (!calm.matches && now > state.rest && picked.length) {
+      ripple(picked[Math.floor(Math.random() * picked.length)], now);
+      state.rest = now + 3200;
+    }
+    if (state.spin) {
+      state.aim = clamp(state.aim + state.spin * gap, -1.1, 0.9);
+      state.spin = Math.abs(state.spin) < 0.02 ? 0 : state.spin * Math.exp(-3.2 * gap);
+    }
     state.turn = calm.matches ? state.aim : mix(state.turn, state.aim, 1 - Math.exp(-gap * 7));
     const aspect = width / height;
     const beside = width > 860;
     const short = height < 777; // judulnya hanya satu baris, jadi papannya bisa naik
-    const sway = calm.matches ? 0 : Math.sin(now / 5200) * 0.03;
+    const sway = calm.matches ? 0 : Math.sin(now / (beside ? 5200 : 3400)) * (beside ? 0.03 : 0.09);
     state.camera = {
       uTarget: [0.02, -0.06],
-      uView: [state.turn + sway, 0.8, (beside ? (short ? 3.2 : 3.4) : 2.35) * clamp((beside ? 1.6 : 1.3) / aspect, beside ? 1 : 0.8, 2.4), 2.05],
+      uView: [state.turn + sway, 0.8, (beside ? (short ? 3.2 : 3.4) : 2.35) * clamp((beside ? 1.6 : 1.42) / aspect, beside ? 1 : 0.8, 2.4), 2.05],
       uShift: beside ? [-0.03, short ? 0.02 : -0.1] : [0, 0.03],
       uAspect: aspect,
     };
@@ -275,7 +290,14 @@ function createBoard(canvas, info, tell) {
   return {
     gl, draw, setMode, place, tileAt,
     setYear(year) { [state.year, state.playing] = [year, false]; },
-    turnBy(angle) { state.aim = clamp(state.aim + angle, -1.1, 0.9); },
-    touch(tile) { state.pointer = tile; },
+    turnBy(angle) {
+      state.aim = clamp(state.aim + angle, -1.1, 0.9);
+      busy();
+    },
+    spin(speed) { state.spin = calm.matches ? 0 : clamp(speed, -5, 5); },
+    touch(tile) {
+      state.pointer = tile;
+      if (tile) busy();
+    },
   };
 }
