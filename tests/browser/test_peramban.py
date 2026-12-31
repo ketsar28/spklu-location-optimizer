@@ -1,0 +1,241 @@
+"""Memakai aplikasi seperti pengunjung sungguhan, di Google Chrome.
+
+Jalankan dengan: pytest -m browser
+"""
+
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+pytestmark = pytest.mark.browser
+
+ROOT = Path(__file__).resolve().parents[2]
+WAIT = 45_000  # batas atas saja, tes lanjut begitu halamannya siap
+CSV = "nama,latitude,longitude\nOntario,34.0633,-117.6509\nPresidio,37.7989,-122.4662\n"
+BLANK_MAP = {"version": 8, "sources": {}, "layers": []}
+PAGES = ["", "rencana", "cek", "biaya", "stasiun", "cara-kerja"]
+SIZES = [(320, 640), (390, 844), (768, 1024), (844, 390), (1024, 768), (1440, 900)]
+
+expect.set_options(timeout=WAIT)
+
+
+@pytest.fixture(scope="module")
+def url():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    command = [sys.executable, "-m", "streamlit", "run", "spklu_app.py"]
+    options = ["--server.headless=true", "--server.address=127.0.0.1", f"--server.port={port}"]
+    server = subprocess.Popen(
+        [*command, *options], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+    address = f"http://127.0.0.1:{port}"
+    try:
+        for _ in range(60):
+            try:
+                urllib.request.urlopen(f"{address}/_stcore/health", timeout=1)
+                break
+            except OSError:
+                time.sleep(0.5)
+        yield address
+    finally:
+        server.terminate()
+        server.wait(10)
+
+
+@pytest.fixture(scope="module")
+def chrome():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
+        yield browser
+        browser.close()
+
+
+def new_page(chrome, width=1280, height=900, **options):
+    context = chrome.new_context(viewport={"width": width, "height": height}, **options)
+    # Peta publik tidak dipanggil dari tes, supaya hasilnya tidak bergantung internet.
+    context.route("**/basemaps.cartocdn.com/**", lambda route: route.fulfill(json=BLANK_MAP))
+    tab = context.new_page()
+    tab.set_default_timeout(WAIT)
+    tab.errors = []
+    tab.on("pageerror", lambda error: tab.errors.append(str(error)))
+    return tab
+
+
+@pytest.fixture
+def page(chrome):
+    tab = new_page(chrome)
+    yield tab
+    tab.context.close()
+    assert not tab.errors
+
+
+def ready(page, path):
+    """Menunggu sampai kaki halaman tampil, tanda seluruh isinya selesai dihitung."""
+    expect(page.locator(".kaki")).to_be_attached()
+    expect(page.get_by_test_id("stStatusWidget")).to_have_count(0)
+    if not path:
+        expect(page.locator(".pembuka h1")).to_be_visible()
+
+
+@pytest.mark.parametrize("size", SIZES, ids=lambda size: f"{size[0]}x{size[1]}")
+def test_tidak_ada_yang_melebar_keluar_layar(chrome, url, size):
+    tab = new_page(chrome, *size)
+    for path in PAGES:
+        tab.goto(f"{url}/{path}")
+        ready(tab, path)
+        wide = tab.evaluate(
+            """() => {
+              const main = document.querySelector('[data-testid="stMain"]');
+              return main.scrollWidth - main.clientWidth;
+            }"""
+        )
+        assert wide <= 1, f"/{path} melebar {wide} px"
+    tab.context.close()
+    assert not tab.errors
+
+
+def test_beranda_menggambar_dan_membuka_halaman(page, url):
+    page.goto(url)
+    canvas = page.locator(".panggung canvas")
+    expect(canvas).to_be_visible()
+    expect(page.locator(".beranda.tanpa-3d")).to_have_count(0)
+    expect(page.locator(".tahun span")).to_contain_text("stasiun umum")
+    page.locator(".papan input").fill("1")
+    expect(page.locator(".papan output")).to_have_text("1")
+    page.locator(".tombol .utama").click()
+    expect(page.locator(".kepala h1")).to_have_text("Rencana lokasi")
+    assert page.url.split("?")[0].endswith("/rencana")
+
+
+def test_beranda_tanpa_gerak(chrome, url):
+    tab = new_page(chrome, reduced_motion="reduce")
+    tab.goto(url)
+    expect(tab.locator(".tahun b")).to_have_text("2025")
+    tab.wait_for_timeout(1500)
+    expect(tab.locator(".tahun b")).to_have_text("2025")
+    tab.context.close()
+
+
+def test_peta_rencana_bisa_diputar(page, url):
+    page.goto(f"{url}/rencana?wilayah=NV&lokasi=6&radius=10&tujuan=kekurangan&naik=0")
+    label = page.locator(".kendali output")
+    expect(label).to_contain_text("6 lokasi")
+    expect(page.locator(".lokasi")).to_have_count(6)
+    slider = page.locator(".kendali input")
+    slider.focus()
+    slider.press("ArrowLeft")
+    expect(label).to_contain_text("5 lokasi")
+    expect(page.locator(".lokasi.belum")).to_have_count(1)
+    page.locator(".lokasi").first.click()
+    expect(page.locator(".maplibregl-popup-content")).to_contain_text("NV")
+
+
+def test_isian_rencana_mengubah_hasil(page, url):
+    page.goto(f"{url}/rencana?wilayah=NV&lokasi=6&radius=10&tujuan=kekurangan&naik=0")
+    expect(page.locator(".putusan b")).to_contain_text("6 lokasi")
+    page.get_by_text("Penduduk tanpa pengisian cepat").click()
+    page.get_by_role("button", name="Hitung rencana").click()
+    expect(page.locator(".putusan b")).to_contain_text("penduduk yang dituju")
+    assert "tujuan=cepat" in page.url
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Unduh CSV").click()
+    text = Path(download.value.path()).read_text(encoding="utf-8")
+    assert len(text.splitlines()) == 7
+
+
+def send(page, event, text, filename=None):
+    """Menjatuhkan berkas atau menempel teks ke badan halaman, bukan ke kotak unggah."""
+    page.evaluate(
+        """([event, text, filename]) => {
+          const data = new DataTransfer();
+          if (filename) data.items.add(new File([text], filename));
+          else data.setData("text/plain", text);
+          const init = { bubbles: true, cancelable: true };
+          const made = event === "paste"
+            ? new ClipboardEvent("paste", { ...init, clipboardData: data })
+            : new DragEvent("drop", { ...init, dataTransfer: data });
+          document.body.dispatchEvent(made);
+        }""",
+        [event, text, filename],
+    )
+
+
+@pytest.mark.parametrize("way", ["klik", "seret", "tempel"])
+def test_calon_lokasi_diunggah_lalu_dihapus(page, url, way):
+    page.goto(f"{url}/rencana")
+    page.get_by_text("Pakai calon lokasi sendiri").click()
+    box = page.locator(".kotak")
+    expect(box).to_contain_text("Unggah daftar calon")
+    if way == "klik":
+        file = {"name": "calon.csv", "mimeType": "text/csv", "buffer": CSV.encode()}
+        page.locator(".kotak input").set_input_files(file)
+    else:
+        send(page, "drop" if way == "seret" else "paste", CSV, "calon.csv" * (way == "seret"))
+    expect(page.locator(".tabel").first).to_contain_text("Presidio")
+    expect(page.locator(".putusan b")).to_contain_text("2 lokasi")
+    page.get_by_role("button", name="Hapus daftar").click()
+    expect(page.locator(".putusan b")).to_contain_text("30 lokasi")
+
+
+def test_berkas_salah_dijelaskan(page, url):
+    page.goto(f"{url}/rencana")
+    page.get_by_text("Pakai calon lokasi sendiri").click()
+    expect(page.locator(".kotak")).to_be_visible()
+    send(page, "drop", "x", "foto.png")
+    expect(page.locator(".kotak .galat")).to_contain_text("CSV")
+    send(page, "drop", "a,b\n1,2", "salah.csv")
+    expect(page.get_by_test_id("stAlert")).to_contain_text("latitude")
+
+
+def test_klik_peta_memilih_wilayah(page, url):
+    page.goto(f"{url}/cek?kode=93535")
+    expect(page.locator(".pusat")).to_have_text("93535")
+    expect(page.locator(".putusan")).to_contain_text("Lancaster")
+    page.wait_for_timeout(1500)  # menunggu peta selesai bergerak
+    page.locator(".kanvas canvas").click(position={"x": 60, "y": 60})
+    expect(page.locator(".pusat")).not_to_have_text("93535")
+    expect(page.get_by_label("Kode pos")).not_to_have_value("93535")
+
+
+def test_grafik_menampilkan_nilai_saat_disentuh(page, url):
+    page.goto(f"{url}/biaya")
+    chart = page.locator(".grafik svg").first
+    chart.scroll_into_view_if_needed()
+    chart.hover(position={"x": 200, "y": 100})
+    expect(page.locator(".tip").first).to_contain_text("Saldo")
+
+
+def test_stasiun_memutar_tahun(page, url):
+    page.goto(f"{url}/stasiun")
+    label = page.locator(".kendali output")
+    expect(label).to_contain_text("2025")
+    page.locator(".kendali button").click()
+    expect(label).not_to_contain_text("2025")
+    expect(label).to_contain_text("2025")
+
+
+def test_tema_gelap_terbaca(chrome, url):
+    tab = new_page(chrome, color_scheme="dark")
+    tab.goto(f"{url}/biaya")
+    ready(tab, "biaya")
+    color = tab.evaluate("getComputedStyle(document.querySelector('.stApp')).backgroundColor")
+    assert color == "rgb(16, 21, 30)"
+    tab.context.close()
+
+
+def test_menu_hp(chrome, url):
+    tab = new_page(chrome, 390, 844, has_touch=True, is_mobile=True)
+    tab.goto(f"{url}/biaya")
+    ready(tab, "biaya")
+    tab.get_by_test_id("stExpandSidebarButton").click()
+    tab.get_by_test_id("stSidebarNavLink").filter(has_text="Cek wilayah").click()
+    expect(tab.locator(".kepala h1")).to_have_text("Cek wilayah")
+    expect(tab.get_by_test_id("stSidebar")).to_have_attribute("data-collapsed", "true")
+    tab.context.close()
