@@ -1,6 +1,6 @@
 [project]
 name = "spklu-optimizer"
-version = "2.1.1"
+version = "2.1.2"
 description = "Perencanaan lokasi SPKLU: kebutuhan, pemilihan lokasi, dan kelayakan biaya"
 requires-python = ">=3.11"
 

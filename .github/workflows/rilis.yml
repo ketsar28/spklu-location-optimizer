@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Cocokkan nomor versi
         run: |
           VERSI="${GITHUB_REF_NAME#v}"
@@ -31,6 +31,7 @@ jobs:
         run: docker build --pull --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t "$IMAGE:$SPKLU_TAG" .
       - name: Jalankan dengan pengaturan yang sama seperti di server
         run: |
+          echo "SPKLU_TAG=$SPKLU_TAG" > infra/.env
           docker compose -f infra/compose.yaml up -d --wait --wait-timeout 120
           sudo mkdir -p /var/www/spklu-optimizer
           sudo docker compose -f infra/compose.yaml cp web:/app/situs/hasil/. /var/www/spklu-optimizer
@@ -52,7 +53,7 @@ jobs:
           for alamat in /_stcore/upload_file/a/b /_stcore/agent/openapi.json /_stcore/metrics; do harus "$alamat" 404; done
           docker stats --no-stream
       - if: failure()
-        run: docker compose -f infra/compose.yaml logs --tail 30; docker logs nginx
+        run: docker compose -f infra/compose.yaml logs --tail 30; docker logs nginx || true
       - name: Masuk ke tempat penyimpanan image
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Simpan image
