@@ -49,6 +49,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
+      # Nama tes yang gagal tampil di halaman ringkasan, tanpa membuka log.
+      - run: pip install pytest-github-actions-annotate-failures
       - run: pytest -m browser -n 2
 
   performa:

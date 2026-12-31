@@ -348,8 +348,8 @@ def test_hp_papan_tidak_menahan_guliran(phone, url):
     swipe(phone, (x - 80, y), (x + 80, y))
     assert phone.get_by_test_id("stMain").evaluate(scrolled) == 0
     swipe(phone, (x, y + 60), (x, y - 160))
-    phone.wait_for_timeout(300)
-    assert phone.get_by_test_id("stMain").evaluate(scrolled) > 80
+    moved = "document.querySelector('[data-testid=stMain]').scrollTop > 80"
+    phone.wait_for_function(moved)
 
 
 def test_hp_kartu_bergerak_tanpa_kursor(phone, url):
