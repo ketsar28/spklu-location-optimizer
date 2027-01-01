@@ -27,6 +27,7 @@ Tanpa WebGL, papan 3D diganti tulisan, dan tantangannya tetap bisa dimainkan. Bi
 
 Hasilnya:
 
+- Kesimpulan satu kalimat. Di HP, layar langsung menuju ke sini setelah "Hitung rencana" ditekan.
 - Peta dengan pemutar. Lokasi muncul sesuai urutan pembangunan, dan penggesernya bisa ditarik.
 - Grafik tambahan dari setiap lokasi, untuk melihat kapan lokasi baru tidak lagi berarti.
 - Perbandingan dengan dua cara yang lebih sederhana.
@@ -67,6 +68,8 @@ Saring menurut wilayah, jaringan, dan jenis pengisian. Pemutar menampilkan stasi
 Bila kunci BigQuery dipasang, muncul bagian tambahan untuk mengambil ringkasan langsung dari tabel. Lihat [08 · Panduan operasional](08-panduan-operasional.md#bigquery-opsional).
 
 ## Tampilan
+
+![Beranda, hasil rencana, dan cek wilayah di layar HP](gambar/hp.webp)
 
 Di HP, setiap bagian dibagikan seperti kartu saat digulir, dan angka, grafik, serta peta baru bergerak setelah terlihat.
 
