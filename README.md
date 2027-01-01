@@ -33,6 +33,10 @@ Semua halaman menyesuaikan layar mulai lebar 320 piksel, dan gerakannya dibuat u
 
 ## Pembaruan terakhir
 
+**Versi 2.4.1, 2 Januari 2027**
+
+- Bidak langsung turun saat jari diangkat, juga setelah jari ditahan atau di HP yang lambat.
+
 **Versi 2.4.0, 1 Januari 2027**
 
 - HP mendapat gerakan yang setara dengan laptop.
