@@ -16,7 +16,7 @@ ruff check . && ruff format --check .
 | Browser | `tests/browser` | Enam ukuran layar dari 320 piksel, tema gelap, tanpa animasi, unggah, peta, rak menu di tiga ukuran layar, judul tabel, gerakan jari di HP, dan tantangan yang dimainkan sampai nilai 100% |
 | Performa | `tests/performa` | Waktu menyusun rencana, API dengan 20 pengguna, ukuran unduhan |
 
-Total 186 tes: 149 tes utama, 29 tes browser, dan 8 tes performa. GitHub Actions menjalankan semuanya pada setiap push, dan membangun Docker Compose.
+Total 188 tes: 149 tes utama, 31 tes browser, dan 8 tes performa. GitHub Actions menjalankan semuanya pada setiap push, dan membangun Docker Compose.
 
 Pemilihan lokasi juga dicocokkan dengan pencarian semua kemungkinan pada soal kecil, supaya jawabannya pasti benar.
 

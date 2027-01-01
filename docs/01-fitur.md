@@ -5,7 +5,7 @@
 Berbentuk permainan papan. Peta Amerika Serikat tersusun dari 1.154 petak segi enam.
 
 - **Papan 3D.** Petak jatuh satu per satu, lalu tiang stasiun tumbuh dari 2010 sampai 2025. Papan bisa diputar atau dilempar dengan menggeser, petak terangkat saat disentuh, dan papan beriak sendiri bila didiamkan. Klik satu petak untuk menaruh bidak dan melihat kekurangannya. Tiga tombol membalik semua petak ke stasiun yang ada, kekurangannya, atau 50 lokasi terbaik.
-- **Lima bidak, satu kota.** Pengunjung menaruh lima SPKLU di San Francisco, Los Angeles, New York, atau Chicago, lalu nilainya dibandingkan dengan jawaban terbaik. Ketuk petaknya atau seret bidak dari deretannya, dan ketuk bidak untuk mengambilnya lagi. Bisa juga dimainkan dengan tombol panah dan Enter.
+- **Lima bidak, satu kota.** Pengunjung menaruh lima SPKLU di San Francisco, Los Angeles, New York, atau Chicago, lalu nilainya dibandingkan dengan jawaban terbaik. Ketuk petaknya atau seret bidak dari deretannya, dan ketuk bidak untuk mengambilnya lagi. Di HP, tahan jari untuk melihat jangkauannya, lalu lepas untuk menaruhnya. Bisa juga dimainkan dengan tombol panah dan Enter.
 - **Seratus petak.** Penggeser untuk membandingkan rencana aplikasi dengan memilih kode pos paling ramai. Satu petak mewakili 1% kekurangan.
 - **Empat kartu** menuju halaman lain. Gambarnya bergerak saat didekati kursor. Di HP keempatnya terangkat bergantian.
 

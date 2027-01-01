@@ -1,17 +1,17 @@
 # Status proyek
 
-Diperbarui 1 Januari 2027.
+Diperbarui 2 Januari 2027.
 
 ## Yang sedang jalan
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://spklu.ketsarali.my.id, versi 2.4.0 |
+| Aplikasi | https://spklu.ketsarali.my.id, versi 2.4.1 |
 | Cadangan | https://spklu-location-optimizer.streamlit.app, mengikuti `main` |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Data | Stasiun per 18 September 2025 |
-| Tes | 149 tes utama, 29 tes browser, dan 8 tes performa |
+| Tes | 149 tes utama, 31 tes browser, dan 8 tes performa |
 
 ## Versi 2.4
 
@@ -19,6 +19,7 @@ Diperbarui 1 Januari 2027.
 - **Bidak tantangan** bisa diseret dengan jari, dan jangkauannya tampil sebelum dilepas.
 - **Papan 3D** bisa dilempar, beriak sendiri, dan seluruhnya muat di layar HP.
 - **Rencana lokasi** mendatangkan hasilnya ke layar setelah dihitung.
+- **2.4.1:** sentuhan di papan dihitung saat jari diangkat. Sebelumnya menunggu "klik", yang di HP lambat bisa terlambat beberapa detik.
 - Tombol titik tiga tidak lagi menutupi isi, isian lebih rapat, dan semua kolom tabel tarif muat di HP.
 
 ## Versi 2.3
