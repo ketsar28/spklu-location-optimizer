@@ -216,7 +216,6 @@ function setupChallenge(root, game, signal) {
   }, { signal });
   // Jari yang ditahan menampilkan jangkauannya dulu, dan bisa digeser ke samping sebelum dilepas.
   let finger = null;
-  let dropped = -1e9; // sesudah digeser, ketukan yang menyusul tidak dihitung lagi
   const letGo = () => {
     clearTimeout(finger?.timer);
     finger = null;
@@ -235,17 +234,18 @@ function setupChallenge(root, game, signal) {
     finger.index = index;
     preview(index);
   }, { signal });
-  canvas.addEventListener("pointerup", (event) => {
-    if (!finger || !event.isPrimary) return;
+  onPick(canvas, (event) => {
+    if (!finger) {
+      if (event.type === "click") press(nearest(event));
+      return;
+    }
     const { index, slid } = finger;
     letGo();
-    if (!slid) return;
-    dropped = performance.now();
-    if (index !== null && !state.best.length) drop(index);
-  }, { signal });
+    if (!slid) press(index);
+    else if (index !== null && !state.best.length) drop(index);
+  }, signal);
   canvas.addEventListener("pointercancel", () => { if (finger) letGo(); }, { signal });
   canvas.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse" && document.activeElement !== canvas) preview(null); }, { signal });
-  canvas.addEventListener("click", (event) => { if (performance.now() - dropped > 60) press(nearest(event)); }, { signal });
 
   // Bidak juga bisa diseret dari deretannya ke papan. Di layar sentuh letaknya sedikit di atas
   // jari, supaya petaknya tidak tertutup.

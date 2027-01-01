@@ -68,3 +68,17 @@ function animateWhileVisible(element, draw, signal) {
   });
   return wake;
 }
+
+// Sentuhan dihitung saat jari diangkat. Di HP, "click" bisa terlambat atau tidak datang setelah jari ditahan.
+function onPick(canvas, pick, signal) {
+  let lifted = -1e9;
+  canvas.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    lifted = performance.now();
+    pick(event);
+  }, { signal });
+  canvas.addEventListener("click", (event) => {
+    const finger = event.pointerType ? event.pointerType !== "mouse" : performance.now() - lifted < 700;
+    if (!finger) pick(event);
+  }, { signal });
+}

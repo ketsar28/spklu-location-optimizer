@@ -104,13 +104,13 @@ function setupBoard(root, info, signal) {
   canvas.addEventListener("pointermove", (event) => {
     if (event.pointerType === "mouse") tell(grip?.moved > 6 ? null : board.tileAt(event.clientX, event.clientY), event);
   }, { signal });
-  canvas.addEventListener("pointerleave", () => tell(null), { signal });
-  canvas.addEventListener("click", (event) => {
-    if (grip?.moved > 6) return;
-    const tile = board.tileAt(event.clientX, event.clientY);
+  canvas.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse") tell(null); }, { signal });
+  canvas.addEventListener("pointercancel", () => tell(null), { signal });
+  onPick(canvas, (event) => {
+    const tile = grip?.moved > 6 ? null : board.tileAt(event.clientX, event.clientY);
     tell(tile, event);
     if (tile) board.place(tile);
-  }, { signal });
+  }, signal);
 }
 
 function setupCompare(root, info) {
