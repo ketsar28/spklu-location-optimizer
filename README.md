@@ -21,6 +21,26 @@ Aplikasi web untuk memilih lokasi stasiun pengisian kendaraan listrik umum (SPKL
 
 ![Rencana 30 lokasi di California](docs/gambar/rencana.webp)
 
+## Di HP
+
+Semua halaman menyesuaikan layar mulai lebar 320 piksel, dan gerakannya dibuat untuk jari, bukan hanya kursor.
+
+![Beranda, hasil rencana, dan cek wilayah di layar HP](docs/gambar/hp.webp)
+
+- Papan 3D bisa diputar dan dilempar, dan bidak tantangan bisa diseret ke petaknya.
+- Angka, grafik, dan peta baru bergerak setelah terlihat di layar.
+- Setelah "Hitung rencana" ditekan, layar langsung menuju hasilnya.
+
+## Pembaruan terakhir
+
+**Versi 2.4.0, 1 Januari 2027**
+
+- HP mendapat gerakan yang setara dengan laptop.
+- Isian lebih rapat, semua kolom tabel tarif muat, dan tombol titik tiga tidak lagi menutupi isi.
+- Lima tes baru untuk sentuhan jari.
+
+Versi sebelumnya ada di [status proyek](docs/konteks/status.md).
+
 ## Hasil singkat
 
 - Diperkirakan masih kurang sekitar 49.500 colokan umum di 33.643 kode pos.
