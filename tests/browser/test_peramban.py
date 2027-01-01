@@ -338,6 +338,37 @@ def test_hp_bidak_diseret_ke_papan(phone, url):
     expect(phone.locator(".sisa .terpakai")).to_have_count(3)
 
 
+def test_hp_bidak_ditaruh_setelah_jari_ditahan(phone, url):
+    """Bidak turun saat jari diangkat, walau HP tidak mengirim "click" setelah jari ditahan."""
+    phone.goto(url)
+    phone.evaluate("addEventListener('click', event => event.stopImmediatePropagation(), true)")
+    board, message = phone.locator(".tantangan canvas"), phone.locator(".tantangan .kabar")
+    expect(phone.locator(".sisa i")).to_have_count(5)
+    board.scroll_into_view_if_needed()
+    board.evaluate("node => node.scrollIntoView({ block: 'center' })")
+    phone.wait_for_timeout(900)
+    x, y = middle(board)
+    finger = phone.context.new_cdp_session(phone)
+    spot = [{"x": x, "y": y}]
+    finger.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": spot})
+    expect(message).to_contain_text("menambah")
+    phone.wait_for_timeout(900)
+    finger.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    expect(phone.locator(".sisa .terpakai")).to_have_count(1, timeout=5000)
+
+
+def test_hp_satu_ketukan_dihitung_sekali(phone, url):
+    phone.goto(url)
+    board = phone.locator(".tantangan canvas")
+    expect(phone.locator(".sisa i")).to_have_count(5)
+    board.evaluate("node => node.scrollIntoView({ block: 'center' })")
+    phone.wait_for_timeout(900)
+    for count in (1, 0, 1):  # ketukan di bidak yang sama mengambilnya lagi
+        phone.touchscreen.tap(*middle(board))
+        phone.wait_for_timeout(900)
+        expect(phone.locator(".sisa .terpakai")).to_have_count(count)
+
+
 def test_hp_papan_tidak_menahan_guliran(phone, url):
     phone.goto(url)
     canvas = phone.locator(".meja canvas")
