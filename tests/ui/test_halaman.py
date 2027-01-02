@@ -67,6 +67,11 @@ def test_tautan_yang_rusak_memakai_nilai_bawaan():
     assert (len(data["sites"]), data["radius"]) == (30, 50)
 
 
+def test_wilayah_berulang_di_tautan_dihitung_sekali():
+    app = open_page(PLAN, wilayah="NV," * 300, lokasi="5")
+    assert app.multiselect(key="atur_states").value == ["NV"]
+
+
 def test_lokasi_wajib_yang_salah_dijelaskan():
     app = open_page(PLAN)
     app.text_input(key="wajib").set_value("00000")
