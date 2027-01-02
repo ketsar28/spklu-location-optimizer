@@ -6,9 +6,13 @@ from ui.muat_ulang import refresh_modules
 
 refresh_modules()
 
+from ui.data import QUEUE, visitor  # noqa: E402
 from ui.tata_letak import footer, load_style, rack  # noqa: E402
 
 st.set_page_config(page_title="SPKLU Optimizer", page_icon="static/logo.svg", layout="wide")
+if not QUEUE.visit(visitor()):
+    st.warning("Terlalu banyak permintaan dari jaringan Anda. Tunggu sebentar, lalu muat ulang.")
+    st.stop()
 
 PAGES = [
     st.Page("app_pages/beranda.py", title="Beranda", default=True),

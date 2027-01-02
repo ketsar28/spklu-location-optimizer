@@ -37,6 +37,7 @@ with card("saring"):
         "1 berarti tidak dibagi.",
     )
 zones = zones if zones > 1 else 0
+states, networks = sorted(set(states)), sorted(set(networks))
 
 FACILITIES = {
     "HOTEL": "Hotel",
@@ -81,7 +82,11 @@ def shares(counts) -> list[dict]:
     ]
 
 
-view = data.network_view(tuple(sorted(states)), tuple(sorted(networks)), kind, zones)
+try:
+    view = data.network_view(tuple(states), tuple(networks), kind, zones)
+except SpkluError as error:
+    st.error(polos(error))
+    st.stop()
 if not view["count"]:
     st.info("Tidak ada stasiun dengan saringan ini. Coba kurangi saringannya.")
     st.stop()
