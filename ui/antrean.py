@@ -9,6 +9,51 @@ from time import monotonic
 from spklu.errors import SpkluError
 
 
+class Gate:
+    """Satu orang dalam satu waktu, dan giliran diserahkan langsung ke penunggu terdepan.
+
+    Semaphore bawaan Python tidak dipakai karena pendatang baru bisa menyerobot saat giliran
+    dilepas.
+    """
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._busy = False
+        self._tickets: deque[threading.Event] = deque()
+
+    @contextmanager
+    def hold(self, limit: float) -> Iterator[None]:
+        """Menunggu sampai waktu `limit` menurut monotonic()."""
+        if not self._enter(max(0, limit - monotonic())):
+            raise SpkluError("Server sedang ramai. Coba lagi sebentar lagi.")
+        try:
+            yield
+        finally:
+            self._leave()
+
+    def _enter(self, patience: float) -> bool:
+        with self._lock:
+            if not self._busy:
+                self._busy = True
+                return True
+            ticket = threading.Event()
+            self._tickets.append(ticket)
+        if ticket.wait(patience):
+            return True
+        with self._lock:
+            if ticket.is_set():  # gilirannya datang tepat saat waktunya habis
+                return True
+            self._tickets.remove(ticket)
+            return False
+
+    def _leave(self) -> None:
+        with self._lock:
+            if self._tickets:
+                self._tickets.popleft().set()
+            else:
+                self._busy = False
+
+
 class Queue:
     """Satu perhitungan besar dalam satu waktu, dengan jatah untuk setiap alamat.
 
@@ -34,7 +79,7 @@ class Queue:
         self.budget, self.window = budget, window
         self.visits, self.visit_window = visits, visit_window
         self._clock = clock
-        self._turn = threading.Semaphore(1)
+        self._turn = Gate()
         self._lock = threading.Lock()
         self._lines: dict[str, list] = {}  # alamat: [jumlah yang antre, giliran di alamat itu]
         self._spent: dict[str, deque] = {}
@@ -59,7 +104,7 @@ class Queue:
         line = self._enter(address)
         try:
             limit = monotonic() + self.patience
-            with _hold(line, limit), _hold(self._turn, limit):
+            with line.hold(limit), self._turn.hold(limit):
                 start = self._clock()
                 try:
                     yield
@@ -68,13 +113,13 @@ class Queue:
         finally:
             self._leave(address)
 
-    def _enter(self, address: str) -> threading.Semaphore:
+    def _enter(self, address: str) -> Gate:
         if not address:
-            return threading.Semaphore(1)
+            return Gate()
         with self._lock:
             self._forget(self._spent, self._clock() - self.window)
             used = sum(cost for _, cost in self._spent.get(address, ()))
-            waiting, line = self._lines.get(address) or (0, threading.Semaphore(1))
+            waiting, line = self._lines.get(address) or (0, Gate())
             if used >= self.budget or waiting >= self.waiting:
                 raise SpkluError(
                     "Terlalu banyak perhitungan dari jaringan Anda. Tunggu beberapa menit."
@@ -105,13 +150,3 @@ class Queue:
                 notes.popleft()
             if not notes:
                 del book[address]
-
-
-@contextmanager
-def _hold(gate: threading.Semaphore, limit: float) -> Iterator[None]:
-    if not gate.acquire(timeout=max(0, limit - monotonic())):
-        raise SpkluError("Server sedang ramai. Coba lagi sebentar lagi.")
-    try:
-        yield
-    finally:
-        gate.release()

@@ -85,12 +85,12 @@ def test_pengunjung_lain_hanya_menunggu_satu_hitungan():
     other = threading.Thread(target=work, args=("2.2.2.2",))
     for worker in (*flood[1:], other):
         worker.start()
-    while len(queue._turn._cond._waiters) < 1 or len(queue._lines) < 2:
+    while not queue._turn._tickets or len(queue._lines) < 2:
         time.sleep(0.01)
     hold.set()
     for worker in (*flood, other):
         worker.join(5)
-    assert order.index("2.2.2.2") <= 2
+    assert order.index("2.2.2.2") == 1
     assert len(order) == 6
 
 
