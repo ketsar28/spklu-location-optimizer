@@ -2,6 +2,7 @@
 
 import csv
 import io
+import unicodedata
 
 import pandas as pd
 
@@ -28,6 +29,12 @@ def _number(text: str, row: int, label: str) -> float:
         return float(text)
     except ValueError:
         raise SpkluError(f"Baris {row}: {label} '{text[:30]}' bukan angka.") from None
+
+
+def _clean(text: str) -> str:
+    """Nama tanpa baris baru dan huruf tak terlihat, yang bisa dipakai menyamarkan isinya."""
+    shown = (" " if unicodedata.category(c) in ("Cc", "Zl", "Zp") else c for c in text)
+    return " ".join("".join(c for c in shown if unicodedata.category(c) != "Cf").split())
 
 
 def read_candidates(text: str) -> pd.DataFrame:
@@ -64,7 +71,7 @@ def read_candidates(text: str) -> pd.DataFrame:
                 f"Baris {number}: titiknya di luar Amerika Serikat. "
                 "Latitude dan longitude mungkin tertukar."
             )
-        label = row[name].strip() if name is not None and name < len(row) else ""
+        label = _clean(row[name]) if name is not None and name < len(row) else ""
         label = base = (label or f"Lokasi {len(found) + 1}")[:80]
         copy = 2
         while label in used:

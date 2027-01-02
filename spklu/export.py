@@ -25,7 +25,7 @@ COLUMNS = {
 def _safe(value):
     """Teks yang diawali tanda rumus diberi kutip supaya tidak dijalankan oleh Excel."""
     text = str(value)
-    return "'" + text if text[:1] in "=+-@\t\r" else text
+    return "'" + text if text[:1] in "=+-@\t\r\n＝＋－＠" else text
 
 
 def table(plan: Plan) -> pd.DataFrame:
