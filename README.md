@@ -33,6 +33,13 @@ Semua halaman menyesuaikan layar mulai lebar 320 piksel, dan gerakannya dibuat u
 
 ## Pembaruan terakhir
 
+**Versi 2.5.0, 2 Januari 2027**
+
+- Lebih tahan terhadap percobaan pembobolan. Alamat asing dihentikan sebelum sampai ke aplikasi, dan kiriman yang rusak diabaikan.
+- Satu orang tidak bisa lagi menghabiskan tenaga server dengan meminta banyak perhitungan sekaligus.
+- 43 tes baru yang meniru percobaan itu.
+- Rinciannya ada di [10 · Keamanan](docs/10-keamanan.md).
+
 **Versi 2.4.1, 2 Januari 2027**
 
 - Bidak langsung turun saat jari diangkat, juga setelah jari ditahan atau di HP yang lambat.

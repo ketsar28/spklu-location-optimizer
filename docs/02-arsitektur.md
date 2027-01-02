@@ -51,4 +51,4 @@ flowchart LR
 - **Model berupa JSON.** Hanya sembilan bobot, jadi tidak perlu pickle maupun scikit-learn saat aplikasi berjalan.
 - **Peta digambar di peramban.** Koordinat 76 ribu stasiun dikirim sekali sebagai berkas biner 613 KB, lalu digambar dengan WebGL.
 - **Jawaban tantangan dihitung lebih dulu.** `scripts/buat_papan.py` mencari lima lokasi terbaik di setiap kota dan menolak hasil yang belum terbukti terbaik. Peramban hanya menghitung nilai pengunjung.
-- **Satu perhitungan besar dalam satu waktu.** Semafor di `ui/data.py` menjaga memori server kecil. Hasilnya disimpan untuk 48 pengaturan terakhir.
+- **Satu perhitungan besar dalam satu waktu.** Antrean di `ui/antrean.py` menjaga memori server kecil dan membagi giliran dengan adil antaralamat. Hasilnya disimpan untuk 48 pengaturan terakhir.

@@ -10,13 +10,13 @@ ruff check . && ruff format --check .
 
 | Jenis | Folder | Yang diperiksa |
 |---|---|---|
-| Unit | `tests/unit` | Jarak, model, pemilihan lokasi, biaya, pembacaan berkas, halaman pengenalan |
+| Unit | `tests/unit` | Jarak, model, pemilihan lokasi, biaya, pembacaan berkas, halaman pengenalan, kiriman rusak, dan antrean saat dibanjiri |
 | API | `tests/api` | Jawaban benar, masukan salah, dan kolom tak dikenal |
 | Halaman | `tests/ui` | Setiap halaman terbuka, isian mengubah hasil, tautan rusak tetap aman |
 | Browser | `tests/browser` | Enam ukuran layar dari 320 piksel, tema gelap, tanpa animasi, unggah, peta, rak menu di tiga ukuran layar, judul tabel, gerakan jari di HP, dan tantangan yang dimainkan sampai nilai 100% |
 | Performa | `tests/performa` | Waktu menyusun rencana, API dengan 20 pengguna, ukuran unduhan |
 
-Total 188 tes: 149 tes utama, 31 tes browser, dan 8 tes performa. GitHub Actions menjalankan semuanya pada setiap push, dan membangun Docker Compose.
+Total 231 tes: 192 tes utama, 31 tes browser, dan 8 tes performa. GitHub Actions menjalankan semuanya pada setiap push, dan membangun Docker Compose.
 
 Pemilihan lokasi juga dicocokkan dengan pencarian semua kemungkinan pada soal kecil, supaya jawabannya pasti benar.
 

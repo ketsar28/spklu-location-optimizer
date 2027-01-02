@@ -30,6 +30,15 @@ Bila versi baru tidak sehat, `rilis.sh` menjalankan lagi versi sebelumnya. Untuk
 
 Bila `infra/compose.yaml` atau `infra/rilis.sh` berubah, salin dulu dari laptop: `scp infra/compose.yaml infra/rilis.sh ubuntu@ALAMAT-SERVER:spklu-optimizer/`.
 
+Bila `infra/nginx.conf` berubah, pasang versi aplikasinya lebih dulu, lalu:
+
+```bash
+scp infra/nginx.conf infra/nginx.sh ubuntu@ALAMAT-SERVER:spklu-optimizer/
+ssh ubuntu@ALAMAT-SERVER "cd spklu-optimizer && bash nginx.sh"
+```
+
+Sertifikat HTTPS tetap dipakai. Bila aturannya salah, yang lama otomatis dipasang lagi.
+
 ### Memasang di server baru
 
 Server perlu Docker, nginx, dan certbot.
@@ -118,6 +127,8 @@ Supaya cepat ditemukan:
 |---|---|
 | Tulisan "Bad Gateway" | Aplikasi di server mati. Lihat `sudo docker compose logs --tail 50`, lalu `sudo docker compose up -d` |
 | Kode 429 | Satu alamat membuka terlalu banyak sekaligus. Batasnya ada di `infra/nginx.conf` |
+| "Terlalu banyak perhitungan dari jaringan Anda" | Jatah 90 detik per 5 menit untuk satu alamat habis. Pulih sendiri. Batasnya ada di `ui/antrean.py` |
+| Halaman baru dijawab "Halaman tidak ada" | Alamatnya belum ada di `infra/nginx.conf` |
 | Aplikasi cadangan tertidur | Streamlit Cloud menidurkan aplikasi yang lama tidak dibuka. Tekan tombol bangunkan |
 | Peta polos tanpa jalan | Layanan peta dasar CARTO tidak terjangkau. Titik dan lokasi tetap tampil |
 | `model.json tidak cocok dengan kode` | Jalankan `python scripts/latih_model.py` |

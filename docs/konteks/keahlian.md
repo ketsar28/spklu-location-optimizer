@@ -7,7 +7,7 @@ Bidang yang perlu dikuasai untuk tiap jenis pekerjaan, aturan khusus di proyek i
 **Untuk:** halaman, isian, dan tema.
 
 - Versi minimal 1.67. Selalu periksa dokumentasi versi yang terpasang.
-- Setiap interaksi menjalankan ulang halaman. Perhitungan berat lewat `ui/data.py`.
+- Setiap interaksi menjalankan ulang halaman. Perhitungan berat lewat `ui/data.py`, supaya ikut antrean dan hasilnya disimpan.
 - Bagian yang sering digeser dibungkus `st.fragment`, seperti simulasi di Cek wilayah.
 - Hindari `st.dataframe` dan `st.code`, karena keduanya memuat berkas besar. Pakai `table` dari `ui/tata_letak.py`.
 
