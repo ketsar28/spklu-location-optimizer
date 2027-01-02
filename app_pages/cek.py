@@ -5,7 +5,9 @@ from spklu.data import STATE_NAMES
 from spklu.demand import features as traits
 from spklu.demand import model, what_if
 from spklu.errors import SpkluError
-from spklu.planning import RADIUS, area_at, find_area, nearby_stations, similar_areas, supply
+from spklu.planning import RADIUS, area_at, find_area, nearby_stations, similar_areas
+from ui import data
+from ui.masukan import read_point
 from ui.peta import area_map
 from ui.tata_letak import angka, card, chart, numbers, page_header, persen, polos, table, verdict
 
@@ -19,11 +21,11 @@ START = "60601"
 
 
 def _pick() -> None:
-    spot = state.peta_cek.picked
+    spot = read_point(state.get("peta_cek", {}).get("picked"))
     if not spot:
         return
     try:
-        state.kode = area_at(spot["latitude"], spot["longitude"])["zip"]
+        state.kode = area_at(*spot)["zip"]
         state.pop("cek_galat", None)
     except SpkluError as error:
         state.cek_galat = str(error)
@@ -40,6 +42,7 @@ with side, card("cari"), st.container(horizontal=True, vertical_alignment="botto
 
 try:
     area = find_area(state.kode)
+    nearby = data.around(radius)
 except SpkluError as error:
     st.error(polos(error))
     st.stop()
@@ -51,7 +54,7 @@ if state.get("kode_terakhir") != area["zip"]:
 state.kode_terakhir = area["zip"]
 st.query_params["kode"] = area["zip"]
 
-around = supply(radius).loc[area.name]
+around = nearby.loc[area.name]
 need, ports = around["need_near"], around["ports_near"]
 share = max(0.0, 1 - ports / need) if need > 0 else 0.0
 missing = max(0.0, need - ports)

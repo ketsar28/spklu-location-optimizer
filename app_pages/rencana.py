@@ -8,6 +8,7 @@ from spklu.errors import SpkluError
 from spklu.export import to_csv, to_geojson
 from spklu.planning import GOALS, MAX_SITES, RADIUS, Settings
 from ui import data
+from ui.masukan import read_file
 from ui.peta import plan_map
 from ui.tata_letak import angka, card, chart, numbers, page_header, persen, polos, table, verdict
 from ui.unggah import upload_box
@@ -31,7 +32,8 @@ def _from_link() -> dict:
         text = query.get(name, "")
         return min(high, max(low, int(text))) if text.isdecimal() and len(text) < 6 else default
 
-    states = [code for code in query.get("wilayah", "CA").split(",") if code in STATE_NAMES]
+    asked = dict.fromkeys(query.get("wilayah", "CA")[:400].split(","))
+    states = [code for code in asked if code in STATE_NAMES]
     return {
         "states": [] if query.get("wilayah") == "semua" else states or ["CA"],
         "sites": whole("lokasi", 30, 1, MAX_SITES),
@@ -46,14 +48,15 @@ def _zips(text: str) -> tuple[str, ...]:
 
 
 def _load_candidates() -> None:
-    loaded = state.calon_unggah.loaded
+    loaded = read_file(state.get("calon_unggah", {}).get("loaded"))
     if not loaded:
         return
+    name, text = loaded
     try:
-        state.calon = {"name": loaded["name"], "rows": read_candidates(loaded["text"])}
+        state.calon = {"name": name, "rows": read_candidates(text)}
         state.pop("calon_galat", None)
     except SpkluError as error:
-        state.calon_galat = f"{loaded['name']}: {error}"
+        state.calon_galat = f"{name}: {error}"
 
 
 def _drop_candidates() -> None:
@@ -131,6 +134,7 @@ with card("atur"):
         st.download_button("Unduh contoh berkas", EXAMPLE, "contoh-calon.csv", "text/csv")
 
 if pressed:
+    states = list(dict.fromkeys(states))
     state.rencana = {
         "states": states, "sites": sites, "radius": radius, "goal": goal, "growth": growth,
     }  # fmt: skip
@@ -160,7 +164,7 @@ with wide:
             sites=chosen["sites"],
             radius_km=chosen["radius"],
             goal=chosen["goal"],
-            states=tuple(sorted(chosen["states"])),
+            states=tuple(sorted(set(chosen["states"]))),
             growth=chosen["growth"] / 100,
             required=must,
             excluded=avoid,
