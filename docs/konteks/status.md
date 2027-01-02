@@ -6,7 +6,7 @@ Diperbarui 2 Januari 2027.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://spklu.ketsarali.my.id, versi 2.5.0 |
+| Aplikasi | https://spklu.ketsarali.my.id, versi 2.5.1 |
 | Cadangan | https://spklu-location-optimizer.streamlit.app, mengikuti `main` |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
@@ -17,6 +17,7 @@ Diperbarui 2 Januari 2027.
 
 - **Pintu masuk dipersempit.** nginx hanya meneruskan halaman yang dikenal, dengan halaman "tidak ada" sendiri.
 - **Antrean yang adil.** Perhitungan di semua halaman bergantian, dengan jatah per alamat. Sebelumnya Cek wilayah dan Stasiun belum ikut antre.
+- **2.5.1:** giliran diserahkan langsung ke penunggu terdepan, supaya tidak bisa diserobot.
 - **Isi dari komponen peramban diperiksa** sebelum dipakai.
 
 ## Versi 2.4

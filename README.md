@@ -33,7 +33,7 @@ Semua halaman menyesuaikan layar mulai lebar 320 piksel, dan gerakannya dibuat u
 
 ## Pembaruan terakhir
 
-**Versi 2.5.0, 2 Januari 2027**
+**Versi 2.5.1, 2 Januari 2027**
 
 - Lebih tahan terhadap percobaan pembobolan. Alamat asing dihentikan sebelum sampai ke aplikasi, dan kiriman yang rusak diabaikan.
 - Satu orang tidak bisa lagi menghabiskan tenaga server dengan meminta banyak perhitungan sekaligus.
